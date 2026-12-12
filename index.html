@@ -787,10 +787,7 @@
       }
 
       async function syncFromSheets(silent = false) {
-        const url = (state.settings.sheetsUrl || '').trim();
-        if (!url || !url.startsWith('https://script.google.com/')) {
-          if (!silent) showToast('กรุณาใส่ Google Apps Script URL ที่ถูกต้องในแท็บ พนักงาน & ตั้งค่า', 'warning');
-          return false;
+        const res = await fetch(`${url}?date=${encodeURIComponent(today)}&_t=${Date.now()}`);
         }
         updateSheetsStatusPill('syncing', 'กำลังซิงค์...');
         try {
