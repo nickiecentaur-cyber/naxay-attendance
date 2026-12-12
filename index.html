@@ -44,6 +44,10 @@
         </div>
       </div>
       <div class="flex items-center gap-3">
+        <span id="sheets-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-indigo-900 text-indigo-200 border border-indigo-700">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+          ยังไม่เชื่อม Sheets
+        </span>
         <div class="text-right">
           <div id="live-clock" class="text-base sm:text-lg font-bold tabular-nums tracking-wide text-amber-300">--:--:--</div>
           <div id="live-date" class="text-[11px] text-indigo-100/75">--</div>
@@ -267,6 +271,10 @@
             <select id="filter-dept" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="ALL">ทุกตำแหน่ง</option>
             </select>
+            <button id="btn-sync-sheets" type="button" class="px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              ดึงข้อมูลล่าสุด
+            </button>
             <button id="btn-export-csv" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
               <i data-lucide="download" class="w-4 h-4"></i>
               ส่งออก CSV
@@ -330,6 +338,24 @@
               </div>
               <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition">เพิ่มรายชื่อพนักงาน</button>
             </form>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3 border-2 border-indigo-100">
+            <h2 class="text-sm font-bold text-indigo-950 flex items-center gap-2">
+              <i data-lucide="sheet" class="w-4 h-4 text-emerald-600"></i>
+              เชื่อมต่อ Google Sheets (Real-time)
+            </h2>
+            <p class="text-xs text-slate-500">วางลิงก์ Web App จาก Google Apps Script เพื่อให้ทุกเครื่องส่งข้อมูลเข้า Google Sheets เดียวกัน</p>
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <label for="setting-sheets-url" class="block font-medium text-slate-600 mb-1">Google Apps Script Web App URL</label>
+                <input id="setting-sheets-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-save-sheets-url" type="button" class="flex-1 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition">บันทึก &amp; ทดสอบเชื่อมต่อ</button>
+                <button id="btn-copy-staff-link" type="button" class="flex-1 py-2 px-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-semibold transition">คัดลอกลิงก์ให้พนักงาน</button>
+              </div>
+            </div>
           </div>
 
           <div class="glass-card rounded-2xl p-5 space-y-4">
@@ -407,7 +433,8 @@
         shopLat: 17.975706, // Vientiane default (near That Luang)
         shopLng: 102.633104,
         radiusMeters: 150,
-        graceMinutes: 5
+        graceMinutes: 5,
+        sheetsUrl: ''
       };
 
       let state = {
@@ -433,6 +460,16 @@
         } catch (e) {
           // Ignore storage errors
         }
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const apiParam = params.get('api');
+          if (apiParam && apiParam.startsWith('https://script.google.com/')) {
+            state.settings.sheetsUrl = apiParam;
+            saveState();
+          }
+        } catch (e) {
+          // Ignore URL parse errors
+        }
       }
 
       function saveState() {
@@ -456,7 +493,9 @@
 
       function formatTime(iso) {
         if (!iso) return '—';
+        if (/^\d{2}:\d{2}(:\d{2})?$/.test(String(iso))) return String(iso);
         const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
         return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
       }
 
@@ -722,11 +761,89 @@
         if (window.lucide) window.lucide.createIcons();
       }
 
+      function updateSheetsStatusPill(status, text) {
+        const pill = document.getElementById('sheets-status-pill');
+        if (!pill) return;
+        const dotColors = {
+          idle: 'bg-slate-400',
+          syncing: 'bg-amber-400 animate-pulse',
+          ok: 'bg-emerald-400',
+          err: 'bg-rose-400'
+        };
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColors[status] || dotColors.idle}"></span> ${text}`;
+      }
+
       function renderSettingsInputs() {
         document.getElementById('setting-lat').value = state.settings.shopLat;
         document.getElementById('setting-lng').value = state.settings.shopLng;
         document.getElementById('setting-radius').value = state.settings.radiusMeters;
         document.getElementById('setting-grace').value = state.settings.graceMinutes;
+        document.getElementById('setting-sheets-url').value = state.settings.sheetsUrl || '';
+        if (state.settings.sheetsUrl) {
+          updateSheetsStatusPill('ok', 'เชื่อม Google Sheets แล้ว');
+        } else {
+          updateSheetsStatusPill('idle', 'ยังไม่เชื่อม Sheets');
+        }
+      }
+
+      async function syncFromSheets(silent = false) {
+        const url = (state.settings.sheetsUrl || '').trim();
+        if (!url || !url.startsWith('https://script.google.com/')) {
+          if (!silent) showToast('กรุณาใส่ Google Apps Script URL ที่ถูกต้องในแท็บ พนักงาน & ตั้งค่า', 'warning');
+          return false;
+        }
+        updateSheetsStatusPill('syncing', 'กำลังซิงค์...');
+        try {
+          const today = getTodayKey();
+          const res = await fetch(`${url}?date=${encodeURIComponent(today)}`);
+          const json = await res.json();
+          if (json && json.ok && Array.isArray(json.logs)) {
+            const otherDays = state.logs.filter((l) => l.dateStr !== today);
+            const mergedToday = json.logs.map((item) => ({
+              id: `sheet_${item.dateStr}_${item.staffId}`,
+              staffId: item.staffId,
+              dateStr: item.dateStr,
+              checkInIso: item.checkInTime || null,
+              checkOutIso: item.checkOutTime || null,
+              lateMinutes: Number(item.lateMinutes) || 0,
+              method: item.method || 'Google Sheets',
+              photoDataUrl: null
+            }));
+            state.logs = otherDays.concat(mergedToday);
+            saveState();
+            renderAll();
+            updateSheetsStatusPill('ok', 'ซิงค์ Google Sheets แล้ว');
+            if (!silent) showToast(`ดึงข้อมูลจาก Google Sheets สำเร็จ (${mergedToday.length} รายการ)`, 'success');
+            return true;
+          }
+          throw new Error((json && json.error) || 'Invalid response');
+        } catch (err) {
+          updateSheetsStatusPill('err', 'ซิงค์ไม่สำเร็จ');
+          if (!silent) showToast('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้ กรุณาตรวจสิทธิ์ Anyone ของ Apps Script', 'error');
+          return false;
+        }
+      }
+
+      async function pushToSheets(payload) {
+        const url = (state.settings.sheetsUrl || '').trim();
+        if (!url || !url.startsWith('https://script.google.com/')) return;
+        updateSheetsStatusPill('syncing', 'กำลังส่งข้อมูล...');
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+          const json = await res.json();
+          if (json && json.ok) {
+            updateSheetsStatusPill('ok', 'บันทึกลง Sheets แล้ว');
+            showToast('ส่งข้อมูลเข้า Google Sheets เรียบร้อย', 'success');
+          } else {
+            throw new Error((json && json.error) || 'Push failed');
+          }
+        } catch (err) {
+          updateSheetsStatusPill('err', 'ส่งไม่สำเร็จ');
+          showToast('บันทึกในเครื่องแล้ว แต่ส่งเข้า Google Sheets ไม่สำเร็จ', 'warning');
+        }
       }
 
       function renderAll() {
@@ -996,6 +1113,17 @@
             : `บันทึกเข้างาน ${staff.name} เรียบร้อย (ตรงเวลา)`,
           lateMinutes > 0 ? 'warning' : 'success'
         );
+        pushToSheets({
+          action: 'checkin',
+          dateStr: today,
+          staffId: staff.id,
+          name: staff.name,
+          dept: staff.dept,
+          shiftStart: staff.shiftStart,
+          timeStr: formatTime(now.toISOString()),
+          lateMinutes,
+          method: check.method
+        });
       }
 
       function handleClockOut() {
@@ -1013,12 +1141,19 @@
           return;
         }
 
-        log.checkOutIso = new Date().toISOString();
+        const outIso = new Date().toISOString();
+        log.checkOutIso = outIso;
         saveState();
         document.getElementById('kiosk-pin-input').value = '';
         state.kioskPhotoDataUrl = null;
         renderAll();
         showToast(`บันทึกออกงาน ${staff.name} เรียบร้อย`, 'success');
+        pushToSheets({
+          action: 'checkout',
+          dateStr: log.dateStr,
+          staffId: staff.id,
+          timeStr: formatTime(outIso)
+        });
       }
 
       function exportCSV() {
@@ -1177,12 +1312,58 @@
         showToast('ล้างข้อมูลการสแกนวันนี้เรียบร้อย', 'info');
       });
 
+      document.getElementById('btn-sync-sheets').addEventListener('click', () => syncFromSheets(false));
+
+      document.getElementById('btn-save-sheets-url').addEventListener('click', async () => {
+        const val = document.getElementById('setting-sheets-url').value.trim();
+        if (val && !val.startsWith('https://script.google.com/')) {
+          showToast('ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/', 'error');
+          return;
+        }
+        state.settings.sheetsUrl = val;
+        saveState();
+        if (val) {
+          await syncFromSheets(false);
+        } else {
+          updateSheetsStatusPill('idle', 'ยังไม่เชื่อม Sheets');
+          showToast('ล้างการเชื่อมต่อ Google Sheets แล้ว', 'info');
+        }
+      });
+
+      document.getElementById('btn-copy-staff-link').addEventListener('click', () => {
+        const url = (state.settings.sheetsUrl || '').trim();
+        if (!url) {
+          showToast('กรุณาใส่และบันทึก Google Apps Script URL ก่อนคัดลอกลิงก์', 'warning');
+          return;
+        }
+        const base = window.location.href.split('?')[0];
+        const shareUrl = `${base}?api=${encodeURIComponent(url)}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(() => {
+            showToast('คัดลอกลิงก์พร้อมตั้งค่าให้พนักงานแล้ว!', 'success');
+          }).catch(() => {
+            showToast('คัดลอกลิงก์ไม่สำเร็จ', 'warning');
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('คัดลอกลิงก์พร้อมตั้งค่าให้พนักงานแล้ว!', 'success');
+        }
+      });
+
       // Init
       loadState();
       checkWebAuthnSupport();
       updateClock();
       setInterval(updateClock, 1000);
       renderAll();
+      if (state.settings.sheetsUrl) {
+        syncFromSheets(true);
+      }
     })();
   </script>
 </body>
