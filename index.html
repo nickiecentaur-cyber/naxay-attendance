@@ -303,6 +303,37 @@
 
     <!-- ==================== TAB 3: STAFF & SETTINGS ==================== -->
     <section id="view-staff" class="hidden space-y-5">
+      <!-- Admin Lock Screen -->
+      <div id="admin-lock-screen" class="glass-card rounded-2xl p-6 sm:p-8 max-w-md mx-auto text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-800 flex items-center justify-center mx-auto">
+          <i data-lucide="lock" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-slate-800">เฉพาะผู้ดูแลร้าน (Admin)</h2>
+          <p class="text-xs text-slate-500 mt-1">กรุณากรอกรหัส Admin PIN เพื่อแก้ไขรายชื่อพนักงาน พิกัดร้าน และกฎการมาสาย</p>
+        </div>
+        <form id="form-admin-unlock" class="space-y-3">
+          <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="รหัส Admin PIN (เริ่มต้น 1234)" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-center text-lg font-bold tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition">ปลดล็อกหน้าตั้งค่า</button>
+        </form>
+      </div>
+
+      <!-- Unlocked Admin Content -->
+      <div id="admin-panel-content" class="hidden space-y-4">
+        <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-indigo-50/70 border-indigo-200">
+          <div class="flex items-center gap-2 text-xs font-semibold text-indigo-950">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+            โหมดผู้ดูแลระบบ (ปลดล็อกแล้ว)
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="new-admin-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="PIN ใหม่" class="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="btn-change-admin-pin" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium transition">เปลี่ยน PIN</button>
+            <button id="btn-lock-admin" type="button" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-1 transition">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              ล็อกหน้านี้
+            </button>
+          </div>
+        </div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- Add Staff & Shop Settings -->
         <div class="lg:col-span-5 space-y-5">
@@ -401,6 +432,7 @@
           <div id="staff-cards-list" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
         </div>
       </div>
+      </div>
     </section>
 
   </main>
@@ -434,7 +466,8 @@
         shopLng: 102.633104,
         radiusMeters: 150,
         graceMinutes: 5,
-        sheetsUrl: ''
+        sheetsUrl: '',
+        adminPin: '1234'
       };
 
       let state = {
@@ -445,7 +478,8 @@
         verifiedBiometricFor: null,
         gpsVerifiedDistance: null,
         kioskPhotoDataUrl: null,
-        cameraStream: null
+        cameraStream: null,
+        adminUnlocked: false
       };
 
       function loadState() {
@@ -737,12 +771,29 @@
               <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${s.passkeyRegistered ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
                 ${s.passkeyRegistered ? 'มี Passkey' : 'ไม่มี Passkey'}
               </span>
+              <button type="button" data-edit-staff="${s.id}" class="px-2 py-1 rounded-lg text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition" title="แก้ไขเวลาเข้ากะ/ข้อมูล">
+                แก้ไข
+              </button>
               <button type="button" data-delete-staff="${s.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ลบพนักงาน">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
         `).join('');
+
+        listEl.querySelectorAll('[data-edit-staff]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-edit-staff');
+            const st = state.staff.find((x) => x.id === id);
+            if (!st) return;
+            document.getElementById('new-staff-id').value = st.id;
+            document.getElementById('new-staff-name').value = st.name;
+            document.getElementById('new-staff-dept').value = st.dept;
+            document.getElementById('new-staff-shift').value = st.shiftStart;
+            document.getElementById('new-staff-pin').value = st.pin;
+            showToast(`โหลดข้อมูลของ ${st.name} ลงในฟอร์มด้านซ้ายแล้ว กดบันทึกเพื่ออัปเดต`, 'info');
+          });
+        });
 
         listEl.querySelectorAll('[data-delete-staff]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -787,12 +838,15 @@
       }
 
       async function syncFromSheets(silent = false) {
-        const res = await fetch(`${url}?date=${encodeURIComponent(today)}&_t=${Date.now()}`);
+        const url = (state.settings.sheetsUrl || '').trim();
+        if (!url || !url.startsWith('https://script.google.com/')) {
+          if (!silent) showToast('กรุณาใส่ Google Apps Script URL ที่ถูกต้องในแท็บ พนักงาน & ตั้งค่า', 'warning');
+          return false;
         }
         updateSheetsStatusPill('syncing', 'กำลังซิงค์...');
         try {
           const today = getTodayKey();
-          const res = await fetch(`${url}?date=${encodeURIComponent(today)}`);
+          const res = await fetch(`${url}?date=${encodeURIComponent(today)}&_t=${Date.now()}`);
           const json = await res.json();
           if (json && json.ok && Array.isArray(json.logs)) {
             const otherDays = state.logs.filter((l) => l.dateStr !== today);
@@ -1264,8 +1318,15 @@
         const shiftStart = document.getElementById('new-staff-shift').value;
         const pin = document.getElementById('new-staff-pin').value.trim();
 
-        if (state.staff.some((s) => s.id === id)) {
-          showToast(`รหัสพนักงาน ${id} มีอยู่แล้ว`, 'error');
+        const existingIdx = state.staff.findIndex((s) => s.id === id);
+        if (existingIdx !== -1) {
+          state.staff[existingIdx] = Object.assign({}, state.staff[existingIdx], { name, dept, shiftStart, pin });
+          saveState();
+          renderAll();
+          e.target.reset();
+          document.getElementById('new-staff-shift').value = '17:00';
+          document.getElementById('new-staff-pin').value = '1234';
+          showToast(`อัปเดตข้อมูล ${name} (เข้ากะ ${shiftStart}) เรียบร้อย`, 'success');
           return;
         }
         state.staff.push({ id, name, dept, shiftStart, pin, passkeyRegistered: false });
@@ -1352,8 +1413,53 @@
         }
       });
 
+      function renderAdminLockState() {
+        const lockEl = document.getElementById('admin-lock-screen');
+        const panelEl = document.getElementById('admin-panel-content');
+        if (state.adminUnlocked) {
+          lockEl.classList.add('hidden');
+          panelEl.classList.remove('hidden');
+        } else {
+          lockEl.classList.remove('hidden');
+          panelEl.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('form-admin-unlock').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('admin-pin-input').value.trim();
+        const expected = String(state.settings.adminPin || '1234');
+        if (entered === expected) {
+          state.adminUnlocked = true;
+          document.getElementById('admin-pin-input').value = '';
+          renderAdminLockState();
+          showToast('ปลดล็อกหน้าตั้งค่าเรียบร้อย', 'success');
+        } else {
+          showToast('รหัส Admin PIN ไม่ถูกต้อง', 'error');
+        }
+      });
+
+      document.getElementById('btn-lock-admin').addEventListener('click', () => {
+        state.adminUnlocked = false;
+        renderAdminLockState();
+        showToast('ล็อกหน้าตั้งค่าแล้ว', 'info');
+      });
+
+      document.getElementById('btn-change-admin-pin').addEventListener('click', () => {
+        const newPin = document.getElementById('new-admin-pin-input').value.trim();
+        if (!newPin || newPin.length < 4) {
+          showToast('รหัส Admin PIN ต้องมีอย่างน้อย 4 หลัก', 'warning');
+          return;
+        }
+        state.settings.adminPin = newPin;
+        saveState();
+        document.getElementById('new-admin-pin-input').value = '';
+        showToast('เปลี่ยนรหัส Admin PIN เรียบร้อยแล้ว', 'success');
+      });
+
       // Init
       loadState();
+      renderAdminLockState();
       checkWebAuthnSupport();
       updateClock();
       setInterval(updateClock, 1000);
