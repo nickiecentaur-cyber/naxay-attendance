@@ -107,7 +107,6 @@
                 <th class="py-2.5 px-3 font-semibold">เวลาออก (OUT)</th>
                 <th class="py-2.5 px-3 font-semibold">วิธียืนยัน</th>
                 <th class="py-2.5 px-3 font-semibold">สถานะ</th>
-                <th class="py-2.5 px-3 font-semibold text-right">แก้ไขเวลา</th>
               </tr>
             </thead>
             <tbody id="logs-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -264,39 +263,6 @@
       </div>
     </div>
 
-    <!-- Edit Attendance Time Modal -->
-    <div id="modal-edit-log" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
-      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 id="modal-log-title" class="text-base font-bold text-slate-800">แก้ไขเวลาเข้า-ออกงาน</h3>
-          <button id="btn-close-log-modal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
-        </div>
-        <form id="form-modal-edit-log" class="space-y-3 text-xs">
-          <input id="edit-log-staff-id" type="hidden" />
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="edit-log-in" class="block font-medium text-slate-600 mb-1">เวลาเข้า (เช่น 17:00:00)</label>
-              <input id="edit-log-in" type="text" placeholder="HH:mm:ss" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums" />
-            </div>
-            <div>
-              <label for="edit-log-out" class="block font-medium text-slate-600 mb-1">เวลาออก (เช่น 01:30:00)</label>
-              <input id="edit-log-out" type="text" placeholder="HH:mm:ss" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums" />
-            </div>
-          </div>
-          <div>
-            <label for="edit-log-late" class="block font-medium text-slate-600 mb-1">สาย (นาที)</label>
-            <input id="edit-log-late" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-          </div>
-          <div class="flex gap-2 pt-2">
-            <button id="btn-cancel-log-modal" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50">ยกเลิก</button>
-            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">บันทึกเวลา</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
   </main>
 
   <script>
@@ -412,9 +378,6 @@
               <td class="py-2.5 px-3 tabular-nums font-medium text-sky-700">${log && log.checkOutIso ? log.checkOutIso : '—'}</td>
               <td class="py-2.5 px-3 text-xs text-slate-500">${log ? log.method : '—'}</td>
               <td class="py-2.5 px-3">${statusBadge}</td>
-              <td class="py-2.5 px-3 text-right">
-                <button type="button" data-edit-log="${s.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition">แก้เวลา</button>
-              </td>
             </tr>
           `;
         }).join('');
@@ -448,23 +411,6 @@
             editDeptSel.appendChild(opt);
           });
         }
-
-        tbody.querySelectorAll('[data-edit-log]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const sid = btn.getAttribute('data-edit-log');
-            const st = state.staff.find((x) => x.id === sid);
-            const log = todayLogs.find((l) => l.staffId === sid);
-            if (!st) return;
-            document.getElementById('edit-log-staff-id').value = sid;
-            document.getElementById('modal-log-title').textContent = `แก้เวลาวันนี้: #${st.id} ${st.name}`;
-            document.getElementById('edit-log-in').value = (log && log.checkInIso) ? log.checkInIso : '';
-            document.getElementById('edit-log-out').value = (log && log.checkOutIso) ? log.checkOutIso : '';
-            document.getElementById('edit-log-late').value = log ? (log.lateMinutes || 0) : 0;
-            const modal = document.getElementById('modal-edit-log');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-          });
-        });
 
         listEl.querySelectorAll('[data-edit-staff]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -709,16 +655,8 @@
         m.classList.add('hidden');
         m.classList.remove('flex');
       }
-      function closeLogModal() {
-        const m = document.getElementById('modal-edit-log');
-        m.classList.add('hidden');
-        m.classList.remove('flex');
-      }
-
       document.getElementById('btn-close-staff-modal').addEventListener('click', closeStaffModal);
       document.getElementById('btn-cancel-staff-modal').addEventListener('click', closeStaffModal);
-      document.getElementById('btn-close-log-modal').addEventListener('click', closeLogModal);
-      document.getElementById('btn-cancel-log-modal').addEventListener('click', closeLogModal);
 
       document.getElementById('form-modal-edit-staff').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -736,42 +674,6 @@
           closeStaffModal();
           await pushToSheets({ action: 'save_staff', staff: state.staff });
         }
-      });
-
-      document.getElementById('form-modal-edit-log').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const sid = document.getElementById('edit-log-staff-id').value.trim();
-        const st = state.staff.find((x) => x.id === sid);
-        const today = getTodayKey();
-        const checkInTime = document.getElementById('edit-log-in').value.trim();
-        const checkOutTime = document.getElementById('edit-log-out').value.trim();
-        const lateMinutes = parseInt(document.getElementById('edit-log-late').value, 10) || 0;
-
-        let log = state.logs.find((l) => l.staffId === sid && l.dateStr === today);
-        if (!log) {
-          log = { id: `sheet_${today}_${sid}`, staffId: sid, dateStr: today, checkInIso: null, checkOutIso: null, lateMinutes: 0, method: 'แก้ไขโดย Admin' };
-          state.logs.push(log);
-        }
-        log.checkInIso = checkInTime || null;
-        log.checkOutIso = checkOutTime || null;
-        log.lateMinutes = lateMinutes;
-        log.method = 'แก้ไขโดย Admin';
-
-        saveState();
-        renderAll();
-        closeLogModal();
-        await pushToSheets({
-          action: 'update_log',
-          dateStr: today,
-          staffId: sid,
-          name: st ? st.name : '',
-          dept: st ? st.dept : '',
-          shiftStart: st ? st.shiftStart : '',
-          checkInTime,
-          checkOutTime,
-          lateMinutes,
-          method: 'แก้ไขโดย Admin'
-        });
       });
 
       function updateClock() {
