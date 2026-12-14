@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Naxay Admin • จัดการพนักงาน &amp; ตั้งค่าร้าน</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', 'Noto Sans Lao', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f3f4f8;
+      color: #181820;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid #e2e4ec;
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center">
+          <i data-lucide="shield" class="w-5 h-5 text-amber-300"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Naxay Admin • ผู้จัดการ &amp; เจ้าของร้าน</h1>
+          <p class="text-xs text-slate-300/80">จัดการพนักงาน พิกัดร้าน และดูเวลาเข้า-ออกงาน Real-time</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="sheets-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-200 border border-slate-700">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+          ยังไม่เชื่อม Sheets
+        </span>
+        <div id="live-clock" class="text-base sm:text-lg font-bold tabular-nums tracking-wide text-amber-300">--:--:--</div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Lock Screen -->
+    <section id="admin-lock-screen" class="glass-card rounded-2xl p-6 sm:p-8 max-w-md mx-auto text-center space-y-4 mt-6">
+      <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-800 flex items-center justify-center mx-auto">
+        <i data-lucide="lock" class="w-7 h-7"></i>
+      </div>
+      <div>
+        <h2 class="text-base font-bold text-slate-800">เข้าสู่ระบบผู้จัดการ / เจ้าของร้าน</h2>
+        <p class="text-xs text-slate-500 mt-1">กรอกรหัส Admin PIN เพื่อจัดการระบบ (รหัสเริ่มต้น: 1234)</p>
+      </div>
+      <form id="form-admin-unlock" class="space-y-3">
+        <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-center text-lg font-bold tracking-[0.35em] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition">ปลดล็อก</button>
+      </form>
+    </section>
+
+    <!-- Unlocked Dashboard -->
+    <section id="admin-dashboard" class="hidden space-y-6">
+      <!-- Top Bar: Admin Controls -->
+      <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-indigo-50/60 border-indigo-200">
+        <div class="flex items-center gap-2 text-xs font-semibold text-indigo-950">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+          ปลดล็อกแล้ว • ซิงค์ข้อมูลอัตโนมัติทุก 20 วินาที
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="new-admin-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="PIN ใหม่" class="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="btn-change-admin-pin" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium transition">เปลี่ยน PIN</button>
+          <button id="btn-lock-admin" type="button" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-semibold transition">ล็อกหน้านี้</button>
+        </div>
+      </div>
+
+      <!-- Real-time Today's Table -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">ตารางเวลาเข้า-ออกงานวันนี้ (Real-time)</h2>
+            <p class="text-xs text-slate-500">แสดงข้อมูลล่าสุดจาก Google Sheets</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-sync-now" type="button" class="px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              ดึงข้อมูลล่าสุด
+            </button>
+            <button id="btn-export-csv" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              ส่งออก CSV
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs">
+                <th class="py-2.5 px-3 font-semibold">รหัส / ชื่อ</th>
+                <th class="py-2.5 px-3 font-semibold">ตำแหน่ง</th>
+                <th class="py-2.5 px-3 font-semibold">กะเข้างาน</th>
+                <th class="py-2.5 px-3 font-semibold">เวลาเข้า (IN)</th>
+                <th class="py-2.5 px-3 font-semibold">เวลาออก (OUT)</th>
+                <th class="py-2.5 px-3 font-semibold">วิธียืนยัน</th>
+                <th class="py-2.5 px-3 font-semibold">สถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="logs-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Grid: Settings & Staff Management -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Google Sheets Config -->
+          <div class="glass-card rounded-2xl p-5 space-y-3 border-2 border-indigo-100">
+            <h2 class="text-sm font-bold text-indigo-950 flex items-center gap-2">
+              <i data-lucide="sheet" class="w-4 h-4 text-emerald-600"></i>
+              เชื่อมต่อ Google Sheets
+            </h2>
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <label for="setting-sheets-url" class="block font-medium text-slate-600 mb-1">Google Apps Script Web App URL</label>
+                <input id="setting-sheets-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-save-sheets-url" type="button" class="flex-1 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition">บันทึก &amp; ซิงค์</button>
+                <button id="btn-copy-staff-link" type="button" class="flex-1 py-2 px-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-semibold transition">คัดลอกลิงก์หน้าพนักงาน</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shop GPS & Late Rules -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600"></i>
+              พิกัดร้าน &amp; กฎการมาสาย (ซิงค์ทุกเครื่อง)
+            </h2>
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="setting-lat" class="block font-medium text-slate-600 mb-1">Latitude ร้าน</label>
+                  <input id="setting-lat" type="number" step="0.000001" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label for="setting-lng" class="block font-medium text-slate-600 mb-1">Longitude ร้าน</label>
+                  <input id="setting-lng" type="number" step="0.000001" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="setting-radius" class="block font-medium text-slate-600 mb-1">รัศมีที่อนุญาต (เมตร)</label>
+                  <input id="setting-radius" type="number" min="20" max="5000" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label for="setting-grace" class="block font-medium text-slate-600 mb-1">อนุโลมสายได้ (นาที)</label>
+                  <input id="setting-grace" type="number" min="0" max="60" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <label class="flex items-center gap-2 pt-1 cursor-pointer">
+                <input id="setting-require-gps" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                <span class="text-slate-700 font-medium">บังคับตรวจ GPS ก่อนสแกนบนมือถือส่วนตัว</span>
+              </label>
+              <div class="flex gap-2">
+                <button id="btn-use-current-loc" type="button" class="flex-1 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700 transition">ใช้พิกัดปัจจุบัน</button>
+                <button id="btn-save-settings" type="button" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold transition">บันทึกขึ้น Sheets</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add / Edit Staff Form -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="user-plus" class="w-4 h-4 text-indigo-600"></i>
+              เพิ่ม / แก้ไขข้อมูลพนักงาน
+            </h2>
+            <form id="form-add-staff" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="new-staff-id" class="block text-xs font-medium text-slate-600 mb-1">รหัสพนักงาน</label>
+                  <input id="new-staff-id" type="text" required placeholder="เช่น 09" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label for="new-staff-name" class="block text-xs font-medium text-slate-600 mb-1">ชื่อ</label>
+                  <input id="new-staff-name" type="text" required placeholder="เช่น ดาว" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="new-staff-dept" class="block text-xs font-medium text-slate-600 mb-1">ตำแหน่ง</label>
+                  <select id="new-staff-dept" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"></select>
+                </div>
+                <div>
+                  <label for="new-staff-shift" class="block text-xs font-medium text-slate-600 mb-1">เวลาเข้ากะ</label>
+                  <input id="new-staff-shift" type="time" value="17:00" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label for="new-staff-pin" class="block text-xs font-medium text-slate-600 mb-1">PIN (4 หลัก)</label>
+                <input id="new-staff-pin" type="text" maxlength="4" pattern="\d{4}" value="1234" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition">บันทึกข้อมูลพนักงานขึ้น Sheets</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Staff List -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-800">รายชื่อพนักงานทั้งหมด (<span id="staff-total-count">0</span> คน)</h2>
+            <span class="text-[11px] text-slate-500">กด "แก้ไข" เพื่อเปลี่ยนเวลาเข้ากะหรือชื่อ</span>
+          </div>
+          <div id="staff-cards-list" class="space-y-2.5 max-h-[680px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'naxay_admin_v3';
+      const DEPARTMENTS = ['แคชเชียร์', 'เสิร์ฟกลาง', 'เสิร์ฟ', 'เดินอาหาร', 'พีอาร์', 'แม่บ้าน'];
+      const DEFAULT_STAFF = [
+        { id: '01', name: 'น้อย', dept: 'แคชเชียร์', shiftStart: '16:00', pin: '1111' },
+        { id: '02', name: 'ข้าวโพด', dept: 'เสิร์ฟกลาง', shiftStart: '17:00', pin: '2222' },
+        { id: '03', name: 'โบ', dept: 'เสิร์ฟกลาง', shiftStart: '17:00', pin: '3333' },
+        { id: '04', name: 'น่า', dept: 'เสิร์ฟ', shiftStart: '17:00', pin: '4444' },
+        { id: '05', name: 'อานนท์', dept: 'เสิร์ฟ', shiftStart: '17:00', pin: '5555' },
+        { id: '06', name: 'พุด', dept: 'เดินอาหาร', shiftStart: '16:30', pin: '6666' },
+        { id: '07', name: 'เลดี้', dept: 'เดินอาหาร', shiftStart: '16:30', pin: '7777' },
+        { id: '08', name: 'เอ', dept: 'พีอาร์', shiftStart: '18:00', pin: '8888' }
+      ];
+      const DEFAULT_SETTINGS = {
+        shopLat: 17.975706, shopLng: 102.633104, radiusMeters: 200,
+        graceMinutes: 5, requireGps: true, sheetsUrl: '', adminPin: '1234'
+      };
+
+      let state = {
+        staff: JSON.parse(JSON.stringify(DEFAULT_STAFF)),
+        settings: Object.assign({}, DEFAULT_SETTINGS),
+        logs: [],
+        unlocked: false
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (Array.isArray(p.staff) && p.staff.length) state.staff = p.staff;
+            if (p.settings) state.settings = Object.assign({}, DEFAULT_SETTINGS, p.settings);
+            if (Array.isArray(p.logs)) state.logs = p.logs;
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            staff: state.staff, settings: state.settings, logs: state.logs
+          }));
+        } catch (e) {}
+      }
+
+      function getTodayKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colors = {
+          success: 'bg-indigo-900 text-white border-indigo-700',
+          warning: 'bg-amber-600 text-white border-amber-500',
+          error: 'bg-rose-700 text-white border-rose-600',
+          info: 'bg-slate-800 text-white border-slate-700'
+        };
+        el.className = `pointer-events-auto rounded-xl px-4 py-3 text-xs font-medium shadow-lg border transition-all ${colors[type] || colors.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+      }
+
+      function updateSheetsStatusPill(status, text) {
+        const pill = document.getElementById('sheets-status-pill');
+        if (!pill) return;
+        const dotColors = { idle: 'bg-slate-400', syncing: 'bg-amber-400 animate-pulse', ok: 'bg-emerald-400', err: 'bg-rose-400' };
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColors[status] || dotColors.idle}"></span> ${text}`;
+      }
+
+      function renderAll() {
+        const newDept = document.getElementById('new-staff-dept');
+        if (!newDept.options.length) {
+          DEPARTMENTS.forEach((d) => {
+            const opt = document.createElement('option');
+            opt.value = d; opt.textContent = d;
+            newDept.appendChild(opt);
+          });
+        }
+        document.getElementById('setting-lat').value = state.settings.shopLat;
+        document.getElementById('setting-lng').value = state.settings.shopLng;
+        document.getElementById('setting-radius').value = state.settings.radiusMeters;
+        document.getElementById('setting-grace').value = state.settings.graceMinutes;
+        document.getElementById('setting-require-gps').checked = state.settings.requireGps !== false;
+        document.getElementById('setting-sheets-url').value = state.settings.sheetsUrl || '';
+        updateSheetsStatusPill(state.settings.sheetsUrl ? 'ok' : 'idle', state.settings.sheetsUrl ? 'เชื่อม Sheets แล้ว' : 'ยังไม่เชื่อม Sheets');
+
+        // Logs Table
+        const tbody = document.getElementById('logs-table-body');
+        const today = getTodayKey();
+        const todayLogs = state.logs.filter((l) => l.dateStr === today);
+        tbody.innerHTML = state.staff.map((s) => {
+          const log = todayLogs.find((l) => l.staffId === s.id);
+          let statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">ยังไม่เข้างาน</span>';
+          if (log) {
+            if (log.checkOutIso) statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800">ออกงานแล้ว</span>';
+            else if (log.lateMinutes > 0) statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">สาย ${log.lateMinutes} นาที</span>`;
+            else statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">ปกติ</span>';
+          }
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2.5 px-3 font-semibold text-slate-800">#${s.id} ${s.name}</td>
+              <td class="py-2.5 px-3 text-slate-600">${s.dept}</td>
+              <td class="py-2.5 px-3 tabular-nums text-slate-600">${s.shiftStart}</td>
+              <td class="py-2.5 px-3 tabular-nums font-medium text-emerald-700">${log && log.checkInIso ? log.checkInIso : '—'}</td>
+              <td class="py-2.5 px-3 tabular-nums font-medium text-sky-700">${log && log.checkOutIso ? log.checkOutIso : '—'}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-500">${log ? log.method : '—'}</td>
+              <td class="py-2.5 px-3">${statusBadge}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Staff Cards
+        document.getElementById('staff-total-count').textContent = state.staff.length;
+        const listEl = document.getElementById('staff-cards-list');
+        listEl.innerHTML = state.staff.map((s) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-800 font-bold text-xs flex items-center justify-center">${s.name.slice(0, 2)}</div>
+              <div>
+                <div class="text-sm font-bold text-slate-800">#${s.id} ${s.name}</div>
+                <div class="text-xs text-slate-500">${s.dept} • เข้ากะ ${s.shiftStart} • PIN: ${s.pin}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-edit-staff="${s.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition">แก้ไข</button>
+              <button type="button" data-delete-staff="${s.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ลบ">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('[data-edit-staff]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const st = state.staff.find((x) => x.id === btn.getAttribute('data-edit-staff'));
+            if (!st) return;
+            document.getElementById('new-staff-id').value = st.id;
+            document.getElementById('new-staff-name').value = st.name;
+            document.getElementById('new-staff-dept').value = st.dept;
+            document.getElementById('new-staff-shift').value = st.shiftStart;
+            document.getElementById('new-staff-pin').value = st.pin;
+            showToast(`โหลดข้อมูลของ ${st.name} แล้ว แก้ไขและกดบันทึกได้เลย`, 'info');
+          });
+        });
+
+        listEl.querySelectorAll('[data-delete-staff]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (state.staff.length <= 1) {
+              showToast('ต้องมีพนักงานอย่างน้อย 1 คน', 'warning');
+              return;
+            }
+            const id = btn.getAttribute('data-delete-staff');
+            state.staff = state.staff.filter((s) => s.id !== id);
+            saveState();
+            renderAll();
+            await pushToSheets({ action: 'save_staff', staff: state.staff });
+          });
+        });
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      async function syncFromSheets(silent = false) {
+        const url = (state.settings.sheetsUrl || '').trim();
+        if (!url || !url.startsWith('https://script.google.com/')) {
+          if (!silent) showToast('กรุณาใส่ Google Apps Script URL ที่ถูกต้องก่อน', 'warning');
+          return false;
+        }
+        updateSheetsStatusPill('syncing', 'กำลังซิงค์...');
+        try {
+          const today = getTodayKey();
+          const res = await fetch(`${url}?date=${encodeURIComponent(today)}&_t=${Date.now()}`);
+          const json = await res.json();
+          if (json && json.ok) {
+            if (Array.isArray(json.staff) && json.staff.length) state.staff = json.staff;
+            if (json.settings && Object.keys(json.settings).length) {
+              if (json.settings.shopLat) state.settings.shopLat = Number(json.settings.shopLat);
+              if (json.settings.shopLng) state.settings.shopLng = Number(json.settings.shopLng);
+              if (json.settings.radiusMeters) state.settings.radiusMeters = Number(json.settings.radiusMeters);
+              if (json.settings.graceMinutes !== undefined) state.settings.graceMinutes = Number(json.settings.graceMinutes);
+              if (json.settings.requireGps !== undefined) state.settings.requireGps = String(json.settings.requireGps) !== 'false';
+            }
+            if (Array.isArray(json.logs)) {
+              state.logs = json.logs.map((item) => ({
+                id: `sheet_${item.dateStr}_${item.staffId}`,
+                staffId: item.staffId,
+                dateStr: item.dateStr,
+                checkInIso: item.checkInTime || null,
+                checkOutIso: item.checkOutTime || null,
+                lateMinutes: Number(item.lateMinutes) || 0,
+                method: item.method || 'Google Sheets'
+              }));
+            }
+            saveState();
+            renderAll();
+            updateSheetsStatusPill('ok', `ซิงค์แล้ว ${json.serverTime || ''}`);
+            if (!silent) showToast('ดึงข้อมูลล่าสุดจาก Google Sheets สำเร็จ', 'success');
+            return true;
+          }
+          throw new Error((json && json.error) || 'Invalid response');
+        } catch (err) {
+          updateSheetsStatusPill('err', 'ซิงค์ไม่สำเร็จ');
+          if (!silent) showToast('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้', 'error');
+          return false;
+        }
+      }
+
+      async function pushToSheets(payload) {
+        const url = (state.settings.sheetsUrl || '').trim();
+        if (!url || !url.startsWith('https://script.google.com/')) {
+          showToast('บันทึกในเครื่องแล้ว (ยังไม่ได้เชื่อม Google Sheets)', 'info');
+          return;
+        }
+        updateSheetsStatusPill('syncing', 'กำลังบันทึก...');
+        try {
+          const res = await fetch(url, { method: 'POST', body: JSON.stringify(payload) });
+          const json = await res.json();
+          if (json && json.ok) {
+            updateSheetsStatusPill('ok', 'บันทึกลง Sheets แล้ว');
+            showToast('บันทึกขึ้น Google Sheets เรียบร้อย (ทุกเครื่องจะอัปเดตตาม)', 'success');
+          } else {
+            throw new Error((json && json.error) || 'Push failed');
+          }
+        } catch (err) {
+          updateSheetsStatusPill('err', 'บันทึกไม่สำเร็จ');
+          showToast('บันทึกขึ้น Google Sheets ไม่สำเร็จ ตรวจสอบ URL/Deployment', 'error');
+        }
+      }
+
+      function exportCSV() {
+        const today = getTodayKey();
+        const todayLogs = state.logs.filter((l) => l.dateStr === today);
+        const headers = ['Date', 'Staff_ID', 'Name', 'Position', 'Shift_Start', 'Clock_In', 'Clock_Out', 'Late_Minutes', 'Method'];
+        const lines = [headers.join(',')];
+        state.staff.forEach((s) => {
+          const log = todayLogs.find((l) => l.staffId === s.id);
+          lines.push([
+            today, s.id, `"${s.name.replace(/"/g, '""')}"`, `"${s.dept}"`, s.shiftStart,
+            log && log.checkInIso ? log.checkInIso : '',
+            log && log.checkOutIso ? log.checkOutIso : '',
+            log ? log.lateMinutes : 0,
+            log ? `"${log.method}"` : ''
+          ].join(','));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `naxay_attendance_${today}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function renderLock() {
+        document.getElementById('admin-lock-screen').classList.toggle('hidden', state.unlocked);
+        document.getElementById('admin-dashboard').classList.toggle('hidden', !state.unlocked);
+      }
+
+      document.getElementById('form-admin-unlock').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('admin-pin-input').value.trim();
+        if (entered === String(state.settings.adminPin || '1234')) {
+          state.unlocked = true;
+          document.getElementById('admin-pin-input').value = '';
+          renderLock();
+          if (state.settings.sheetsUrl) syncFromSheets(true);
+        } else {
+          showToast('รหัส Admin PIN ไม่ถูกต้อง', 'error');
+        }
+      });
+
+      document.getElementById('btn-lock-admin').addEventListener('click', () => {
+        state.unlocked = false;
+        renderLock();
+      });
+
+      document.getElementById('btn-change-admin-pin').addEventListener('click', () => {
+        const val = document.getElementById('new-admin-pin-input').value.trim();
+        if (val.length < 4) { showToast('PIN ต้องมีอย่างน้อย 4 หลัก', 'warning'); return; }
+        state.settings.adminPin = val;
+        saveState();
+        document.getElementById('new-admin-pin-input').value = '';
+        showToast('เปลี่ยนรหัส Admin PIN แล้ว', 'success');
+      });
+
+      document.getElementById('btn-sync-now').addEventListener('click', () => syncFromSheets(false));
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+
+      document.getElementById('btn-save-sheets-url').addEventListener('click', async () => {
+        const val = document.getElementById('setting-sheets-url').value.trim();
+        if (val && !val.startsWith('https://script.google.com/')) {
+          showToast('URL ต้องขึ้นต้นด้วย https://script.google.com/', 'error');
+          return;
+        }
+        state.settings.sheetsUrl = val;
+        saveState();
+        if (val) {
+          await syncFromSheets(false);
+        } else {
+          renderAll();
+        }
+      });
+
+      document.getElementById('btn-copy-staff-link').addEventListener('click', () => {
+        const url = (state.settings.sheetsUrl || '').trim();
+        if (!url) { showToast('กรุณาใส่และบันทึก Google Apps Script URL ก่อน', 'warning'); return; }
+        const base = window.location.href.replace(/admin\.html.*$/, 'index.html').split('?')[0];
+        const shareUrl = `${base}?api=${encodeURIComponent(url)}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(() => showToast('คัดลอกลิงก์หน้าพนักงานแล้ว!', 'success'));
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('คัดลอกลิงก์หน้าพนักงานแล้ว!', 'success');
+        }
+      });
+
+      document.getElementById('btn-use-current-loc').addEventListener('click', () => {
+        if (!navigator.geolocation) { showToast('เบราว์เซอร์ไม่รองรับ GPS', 'warning'); return; }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            document.getElementById('setting-lat').value = pos.coords.latitude.toFixed(6);
+            document.getElementById('setting-lng').value = pos.coords.longitude.toFixed(6);
+            showToast('ดึงพิกัดปัจจุบันแล้ว กด "บันทึกขึ้น Sheets" เพื่อใช้งาน', 'info');
+          },
+          () => showToast('ไม่สามารถดึงพิกัดปัจจุบันได้', 'warning'),
+          { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+        );
+      });
+
+      document.getElementById('btn-save-settings').addEventListener('click', async () => {
+        state.settings.shopLat = parseFloat(document.getElementById('setting-lat').value) || DEFAULT_SETTINGS.shopLat;
+        state.settings.shopLng = parseFloat(document.getElementById('setting-lng').value) || DEFAULT_SETTINGS.shopLng;
+        state.settings.radiusMeters = parseInt(document.getElementById('setting-radius').value, 10) || 200;
+        state.settings.graceMinutes = parseInt(document.getElementById('setting-grace').value, 10) || 0;
+        state.settings.requireGps = document.getElementById('setting-require-gps').checked;
+        saveState();
+        await pushToSheets({ action: 'save_settings', settings: state.settings });
+      });
+
+      document.getElementById('form-add-staff').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('new-staff-id').value.trim();
+        const name = document.getElementById('new-staff-name').value.trim();
+        const dept = document.getElementById('new-staff-dept').value;
+        const shiftStart = document.getElementById('new-staff-shift').value;
+        const pin = document.getElementById('new-staff-pin').value.trim();
+        const idx = state.staff.findIndex((s) => s.id === id);
+        if (idx !== -1) {
+          state.staff[idx] = { id, name, dept, shiftStart, pin };
+        } else {
+          state.staff.push({ id, name, dept, shiftStart, pin });
+        }
+        saveState();
+        renderAll();
+        e.target.reset();
+        document.getElementById('new-staff-shift').value = '17:00';
+        document.getElementById('new-staff-pin').value = '1234';
+        await pushToSheets({ action: 'save_staff', staff: state.staff });
+      });
+
+      function updateClock() {
+        document.getElementById('live-clock').textContent = new Date().toLocaleTimeString('th-TH', { hour12: false });
+      }
+
+      loadState();
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderLock();
+      renderAll();
+      setInterval(() => {
+        if (state.unlocked && state.settings.sheetsUrl) syncFromSheets(true);
+      }, 20000);
+    })();
+  </script>
+</body>
+</html>

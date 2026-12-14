@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ร้านอาหาร นาไช (ນາໄຊ ຮ້ານອາຫານ) — ระบบเช็คชื่อพนักงานเข้า-ออกงาน</title>
+  <title>ร้านอาหาร นาไช (ນາໄຊ ຮ້ານອາຫານ) — ลงเวลาเข้า-ออกงาน</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -31,20 +31,19 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- Top Header -->
   <header class="bg-indigo-950 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center">
           <i data-lucide="sparkles" class="w-5 h-5 text-amber-300"></i>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Naxay Attendance • ນາໄຊ ຮ້ານອາຫານ</h1>
-          <p class="text-xs text-indigo-200/80">ระบบเช็คชื่อเข้า-ออกงานพนักงาน ร้านอาหาร นาไช</p>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Naxay Staff • ນາໄຊ ຮ້ານອາຫານ</h1>
+          <p class="text-xs text-indigo-200/80">หน้าลงเวลาเข้า-ออกงานสำหรับพนักงาน</p>
         </div>
       </div>
       <div class="flex items-center gap-3">
-        <span id="sheets-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-indigo-900 text-indigo-200 border border-indigo-700">
+        <span id="sheets-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-indigo-900 text-indigo-200 border border-indigo-700">
           <span class="w-2 h-2 rounded-full bg-slate-400"></span>
           ยังไม่เชื่อม Sheets
         </span>
@@ -55,9 +54,8 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
     <nav class="bg-indigo-900/70 border-t border-indigo-800/70">
-      <div class="max-w-5xl mx-auto px-4 flex gap-1 overflow-x-auto">
+      <div class="max-w-4xl mx-auto px-4 flex gap-1 overflow-x-auto">
         <button id="tab-btn-checkin" type="button" class="nav-tab px-4 py-2.5 text-sm font-medium border-b-2 border-amber-400 text-white flex items-center gap-2 whitespace-nowrap">
           <i data-lucide="fingerprint" class="w-4 h-4"></i>
           สแกนเข้า-ออกงาน
@@ -67,29 +65,21 @@
           ตารางเวลาวันนี้
           <span id="badge-log-count" class="px-1.5 py-0.5 text-[11px] rounded-full bg-indigo-700 text-indigo-100">0</span>
         </button>
-        <button id="tab-btn-staff" type="button" class="nav-tab px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-indigo-200/80 hover:text-white flex items-center gap-2 whitespace-nowrap">
-          <i data-lucide="users" class="w-4 h-4"></i>
-          พนักงาน &amp; ตั้งค่า
-        </button>
       </div>
     </nav>
   </header>
 
-  <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 space-y-5">
 
     <!-- ==================== TAB 1: CHECK-IN ==================== -->
     <section id="view-checkin" class="space-y-5">
-
-      <!-- Mode Switcher & Info Banner -->
       <div class="glass-card rounded-2xl p-4 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-indigo-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-sm font-semibold text-indigo-950">เลือกวิธีสแกนเข้างาน</h2>
-            <p class="text-xs text-slate-500 mt-0.5">รองรับทั้งสแกนนิ้วบนมือถือตัวเอง และเครื่องกลางที่ร้านนาไช</p>
+            <h2 class="text-sm font-semibold text-indigo-950">วิธีลงเวลาเข้า-ออกงาน</h2>
+            <p class="text-xs text-slate-500 mt-0.5">เลือกใช้ได้ทั้งมือถือส่วนตัว หรือเครื่องกลางที่ร้าน</p>
           </div>
           <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto">
             <button id="mode-btn-byod" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-900 shadow-sm transition">
@@ -100,184 +90,137 @@
             </button>
           </div>
         </div>
-
-        <div id="mode-explanation" class="mt-3 text-xs bg-indigo-50/80 border border-indigo-200/70 text-indigo-950 rounded-xl p-3 flex items-start gap-2.5">
-          <i data-lucide="info" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
-          <div id="mode-explanation-text">
-            <strong>โหมดมือถือส่วนตัว (WebAuthn):</strong> พนักงานกดลงทะเบียนลายนิ้วมือ/Face ID บนมือถือของตัวเอง 1 ครั้ง จากนั้นสแกนเข้างานได้ทันทีพร้อมตรวจพิกัด GPS ว่าร้านอยู่ในระยะที่กำหนด
-          </div>
-        </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Left Column: Employee Selection & Action -->
-        <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-5">
-          <div>
-            <label for="checkin-staff-select" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">1. เลือกพนักงาน</label>
-            <div class="flex gap-2">
-              <select id="checkin-staff-select" class="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-            </div>
-            <div id="selected-staff-card" class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div id="selected-staff-avatar" class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-800 font-bold flex items-center justify-center text-sm">--</div>
-                <div>
-                  <div id="selected-staff-name" class="text-sm font-bold text-slate-800">--</div>
-                  <div id="selected-staff-meta" class="text-xs text-slate-500">--</div>
-                </div>
-              </div>
-              <div id="selected-staff-status-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">ยังไม่เข้างาน</div>
-            </div>
+      <div class="glass-card rounded-2xl p-5 space-y-5 max-w-2xl mx-auto">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="checkin-staff-select" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">1. เลือกชื่อพนักงาน</label>
+            <button id="btn-refresh-all" type="button" class="text-[11px] font-semibold text-indigo-700 hover:underline flex items-center gap-1">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              อัปเดตรายชื่อจากร้าน
+            </button>
           </div>
+          <select id="checkin-staff-select" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
 
-          <!-- BYOD Biometric Panel -->
-          <div id="panel-byod" class="space-y-4">
-            <div class="p-4 rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/70 to-white space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-indigo-900 uppercase tracking-wider">2. ยืนยันตัวตน &amp; พิกัดร้าน</span>
-                <span id="webauthn-support-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">กำลังตรวจสอบ...</span>
+          <div id="selected-staff-card" class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div id="selected-staff-avatar" class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-800 font-bold flex items-center justify-center text-sm">--</div>
+              <div>
+                <div id="selected-staff-name" class="text-sm font-bold text-slate-800">--</div>
+                <div id="selected-staff-meta" class="text-xs text-slate-500">--</div>
               </div>
+            </div>
+            <div id="selected-staff-status-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">ยังไม่เข้างาน</div>
+          </div>
+        </div>
 
-              <!-- GPS Status Row -->
-              <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200/80 text-xs">
+        <!-- BYOD Biometric Panel -->
+        <div id="panel-byod" class="space-y-4">
+          <div class="p-4 rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/70 to-white space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-indigo-900 uppercase tracking-wider">2. ยืนยันตัวตน &amp; พิกัดร้าน</span>
+              <span id="webauthn-support-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">กำลังตรวจสอบ...</span>
+            </div>
+
+            <!-- Improved GPS Status Row -->
+            <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-2 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                  <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600"></i>
+                  <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600 shrink-0"></i>
                   <span id="gps-status-text" class="text-slate-700 font-medium">ยังไม่ได้ตรวจสอบพิกัด GPS</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <button id="btn-check-gps" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">เช็ก GPS จริง</button>
-                  <button id="btn-demo-gps" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-medium transition">จำลองอยู่ร้าน</button>
+                  <button id="btn-check-gps" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition">เช็ก GPS ใหม่</button>
+                  <button id="btn-demo-gps" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">จำลองอยู่ร้าน</button>
                 </div>
               </div>
-
-              <!-- Fingerprint Scanner Trigger -->
-              <div class="flex flex-col items-center py-3 space-y-3">
-                <div class="relative">
-                  <div id="fingerprint-ring" class="absolute inset-0 rounded-full bg-indigo-400/30 scan-ring hidden"></div>
-                  <button id="btn-scan-biometric" type="button" class="relative w-24 h-24 rounded-full bg-indigo-700 hover:bg-indigo-800 active:scale-95 text-white shadow-lg flex flex-col items-center justify-center gap-1 transition">
-                    <i data-lucide="fingerprint" class="w-10 h-10"></i>
-                    <span class="text-[11px] font-semibold">แตะสแกนนิ้ว</span>
-                  </button>
-                </div>
-                <div class="flex flex-wrap justify-center gap-2">
-                  <button id="btn-register-passkey" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-indigo-300 text-indigo-800 hover:bg-indigo-50 font-medium transition flex items-center gap-1.5">
-                    <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-                    ลงทะเบียนลายนิ้วมือเครื่องนี้
-                  </button>
-                  <button id="btn-demo-biometric" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 font-medium transition flex items-center gap-1.5">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                    ทดสอบสแกน (Demo)
-                  </button>
-                </div>
-                <p id="biometric-result-msg" class="text-xs text-slate-500 text-center">กดลงทะเบียนลายนิ้วมือ หรือกด "ทดสอบสแกน (Demo)" เพื่อลองเช็กอิน</p>
-              </div>
+              <div id="gps-accuracy-note" class="text-[11px] text-slate-500 hidden"></div>
             </div>
-          </div>
 
-          <!-- Kiosk PIN + Selfie Panel -->
-          <div id="panel-kiosk" class="hidden space-y-4">
-            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-4">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- PIN Input -->
-                <div>
-                  <label for="kiosk-pin-input" class="block text-xs font-semibold text-slate-700 mb-1.5">2. กรอกรหัส PIN (4 หลัก)</label>
-                  <input id="kiosk-pin-input" type="password" maxlength="4" inputmode="numeric" placeholder="เช่น 1234" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-center text-lg font-bold tracking-[0.4em] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                  <p id="kiosk-pin-hint" class="text-[11px] text-slate-500 mt-1">PIN ตัวอย่างของพนักงานที่เลือก: <span id="kiosk-pin-sample" class="font-semibold text-slate-700">----</span></p>
-                </div>
-                <!-- Selfie Camera -->
-                <div class="space-y-2">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-slate-700">3. ถ่ายรูปยืนยันตัวตน</span>
-                    <button id="btn-start-camera" type="button" class="text-[11px] font-semibold text-indigo-700 hover:underline">เปิดกล้อง</button>
-                  </div>
-                  <div class="relative w-full h-32 rounded-xl bg-slate-200 overflow-hidden flex items-center justify-center border border-slate-300">
-                    <video id="kiosk-video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
-                    <canvas id="kiosk-canvas" class="w-full h-full object-cover hidden"></canvas>
-                    <div id="kiosk-camera-placeholder" class="text-center p-2 text-slate-500 text-xs">
-                      <i data-lucide="camera" class="w-6 h-6 mx-auto mb-1 opacity-60"></i>
-                      <span>กดเปิดกล้องหรือถ่ายรูปจำลอง</span>
-                    </div>
-                  </div>
-                  <div class="flex gap-2">
-                    <button id="btn-take-photo" type="button" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">ถ่ายรูป</button>
-                    <button id="btn-demo-photo" type="button" class="flex-1 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 text-xs font-semibold transition">รูปจำลอง</button>
-                  </div>
-                </div>
+            <!-- Fingerprint Scanner Trigger -->
+            <div class="flex flex-col items-center py-3 space-y-3">
+              <div class="relative">
+                <div id="fingerprint-ring" class="absolute inset-0 rounded-full bg-indigo-400/30 scan-ring hidden"></div>
+                <button id="btn-scan-biometric" type="button" class="relative w-24 h-24 rounded-full bg-indigo-700 hover:bg-indigo-800 active:scale-95 text-white shadow-lg flex flex-col items-center justify-center gap-1 transition">
+                  <i data-lucide="fingerprint" class="w-10 h-10"></i>
+                  <span class="text-[11px] font-semibold">แตะสแกนนิ้ว</span>
+                </button>
               </div>
+              <div class="flex flex-wrap justify-center gap-2">
+                <button id="btn-register-passkey" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-indigo-300 text-indigo-800 hover:bg-indigo-50 font-medium transition flex items-center gap-1.5">
+                  <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                  ลงทะเบียนลายนิ้วมือเครื่องนี้
+                </button>
+                <button id="btn-demo-biometric" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 font-medium transition flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  ทดสอบสแกน (Demo)
+                </button>
+              </div>
+              <p id="biometric-result-msg" class="text-xs text-slate-500 text-center">กดลงทะเบียนลายนิ้วมือ หรือกด "ทดสอบสแกน (Demo)" เพื่อลองเช็กอิน</p>
             </div>
-          </div>
-
-          <!-- Clock-in / Clock-out Action Buttons -->
-          <div class="grid grid-cols-2 gap-3 pt-1">
-            <button id="btn-clock-in" type="button" class="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
-              <i data-lucide="log-in" class="w-4 h-4"></i>
-              บันทึกเข้างาน (IN)
-            </button>
-            <button id="btn-clock-out" type="button" class="py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
-              <i data-lucide="log-out" class="w-4 h-4"></i>
-              บันทึกออกงาน (OUT)
-            </button>
           </div>
         </div>
 
-        <!-- Right Column: Today's Live Summary & Recent Scans -->
-        <div class="lg:col-span-5 space-y-4">
-          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i data-lucide="activity" class="w-4 h-4 text-indigo-600"></i>
-              สรุปสถานะวันนี้
-            </h3>
-            <div class="grid grid-cols-2 gap-3">
-              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
-                <div class="text-xs text-emerald-800 font-medium">เข้างานแล้ว</div>
-                <div id="kpi-checked-in" class="text-2xl font-bold text-emerald-900 mt-0.5">0</div>
+        <!-- Kiosk PIN + Selfie Panel -->
+        <div id="panel-kiosk" class="hidden space-y-4">
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="kiosk-pin-input" class="block text-xs font-semibold text-slate-700 mb-1.5">2. กรอกรหัส PIN (4 หลัก)</label>
+                <input id="kiosk-pin-input" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-center text-lg font-bold tracking-[0.4em] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
-              <div class="p-3 rounded-xl bg-amber-50 border border-amber-100">
-                <div class="text-xs text-amber-800 font-medium">มาสาย</div>
-                <div id="kpi-late" class="text-2xl font-bold text-amber-900 mt-0.5">0</div>
-              </div>
-              <div class="p-3 rounded-xl bg-sky-50 border border-sky-100">
-                <div class="text-xs text-sky-800 font-medium">ออกงานแล้ว</div>
-                <div id="kpi-checked-out" class="text-2xl font-bold text-sky-900 mt-0.5">0</div>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
-                <div class="text-xs text-slate-600 font-medium">ยังไม่เข้างาน</div>
-                <div id="kpi-absent" class="text-2xl font-bold text-slate-800 mt-0.5">0</div>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-700">3. ถ่ายรูปยืนยันตัวตน</span>
+                  <button id="btn-start-camera" type="button" class="text-[11px] font-semibold text-indigo-700 hover:underline">เปิดกล้อง</button>
+                </div>
+                <div class="relative w-full h-32 rounded-xl bg-slate-200 overflow-hidden flex items-center justify-center border border-slate-300">
+                  <video id="kiosk-video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+                  <canvas id="kiosk-canvas" class="w-full h-full object-cover hidden"></canvas>
+                  <div id="kiosk-camera-placeholder" class="text-center p-2 text-slate-500 text-xs">
+                    <i data-lucide="camera" class="w-6 h-6 mx-auto mb-1 opacity-60"></i>
+                    <span>กดเปิดกล้องหรือถ่ายรูปจำลอง</span>
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <button id="btn-take-photo" type="button" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">ถ่ายรูป</button>
+                  <button id="btn-demo-photo" type="button" class="flex-1 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 text-xs font-semibold transition">รูปจำลอง</button>
+                </div>
               </div>
             </div>
           </div>
+        </div>
 
-          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold text-slate-800">สแกนล่าสุด</h3>
-              <span class="text-[11px] text-slate-400">อัปเดตอัตโนมัติ</span>
-            </div>
-            <div id="recent-scans-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
-              <div class="text-xs text-slate-400 text-center py-6">ยังไม่มีรายการสแกนวันนี้</div>
-            </div>
-          </div>
+        <!-- Clock-in / Clock-out Action Buttons -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button id="btn-clock-in" type="button" class="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            บันทึกเข้างาน (IN)
+          </button>
+          <button id="btn-clock-out" type="button" class="py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            บันทึกออกงาน (OUT)
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: LOGS & EXPORT ==================== -->
+    <!-- ==================== TAB 2: TODAY'S LOGS ==================== -->
     <section id="view-logs" class="hidden space-y-4">
       <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-slate-800">ตารางบันทึกเวลาเข้า-ออกงาน (ร้านอาหาร นาไช)</h2>
-            <p class="text-xs text-slate-500">รองรับกะกลางคืนของร้านคาราโอเกะ-เลานจ์ และส่งออก CSV สำหรับสรุปเงินเดือน</p>
+            <h2 class="text-base font-bold text-slate-800">ตารางเวลาวันนี้ (ร้านอาหาร นาไช)</h2>
+            <p class="text-xs text-slate-500">อัปเดตอัตโนมัติทุก 20 วินาทีจาก Google Sheets</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="filter-dept" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="ALL">ทุกตำแหน่ง</option>
             </select>
-            <button id="btn-sync-sheets" type="button" class="px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-semibold flex items-center gap-1.5 transition">
+            <button id="btn-sync-sheets" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              ดึงข้อมูลล่าสุด
-            </button>
-            <button id="btn-export-csv" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
-              <i data-lucide="download" class="w-4 h-4"></i>
-              ส่งออก CSV
+              รีเฟรชข้อมูล
             </button>
           </div>
         </div>
@@ -291,7 +234,6 @@
                 <th class="py-2.5 px-3 font-semibold">กะเข้างาน</th>
                 <th class="py-2.5 px-3 font-semibold">เวลาเข้า (IN)</th>
                 <th class="py-2.5 px-3 font-semibold">เวลาออก (OUT)</th>
-                <th class="py-2.5 px-3 font-semibold">วิธียืนยัน</th>
                 <th class="py-2.5 px-3 font-semibold">สถานะ</th>
               </tr>
             </thead>
@@ -301,199 +243,56 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: STAFF & SETTINGS ==================== -->
-    <section id="view-staff" class="hidden space-y-5">
-      <!-- Admin Lock Screen -->
-      <div id="admin-lock-screen" class="glass-card rounded-2xl p-6 sm:p-8 max-w-md mx-auto text-center space-y-4">
-        <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-800 flex items-center justify-center mx-auto">
-          <i data-lucide="lock" class="w-7 h-7"></i>
-        </div>
-        <div>
-          <h2 class="text-base font-bold text-slate-800">เฉพาะผู้ดูแลร้าน (Admin)</h2>
-          <p class="text-xs text-slate-500 mt-1">กรุณากรอกรหัส Admin PIN เพื่อแก้ไขรายชื่อพนักงาน พิกัดร้าน และกฎการมาสาย</p>
-        </div>
-        <form id="form-admin-unlock" class="space-y-3">
-          <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="รหัส Admin PIN" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-center text-lg font-bold tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition">ปลดล็อกหน้าตั้งค่า</button>
-        </form>
-      </div>
-
-      <!-- Unlocked Admin Content -->
-      <div id="admin-panel-content" class="hidden space-y-4">
-        <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-indigo-50/70 border-indigo-200">
-          <div class="flex items-center gap-2 text-xs font-semibold text-indigo-950">
-            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
-            โหมดผู้ดูแลระบบ (ปลดล็อกแล้ว)
-          </div>
-          <div class="flex items-center gap-2">
-            <input id="new-admin-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="PIN ใหม่" class="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button id="btn-change-admin-pin" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium transition">เปลี่ยน PIN</button>
-            <button id="btn-lock-admin" type="button" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-1 transition">
-              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-              ล็อกหน้านี้
-            </button>
-          </div>
-        </div>
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Add Staff & Shop Settings -->
-        <div class="lg:col-span-5 space-y-5">
-          <div class="glass-card rounded-2xl p-5 space-y-4">
-            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i data-lucide="user-plus" class="w-4 h-4 text-indigo-600"></i>
-              เพิ่มพนักงานใหม่
-            </h2>
-            <form id="form-add-staff" class="space-y-3">
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label for="new-staff-id" class="block text-xs font-medium text-slate-600 mb-1">รหัสพนักงาน</label>
-                  <input id="new-staff-id" type="text" required placeholder="เช่น 09" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                </div>
-                <div>
-                  <label for="new-staff-name" class="block text-xs font-medium text-slate-600 mb-1">ชื่อเล่น / ชื่อ</label>
-                  <input id="new-staff-name" type="text" required placeholder="เช่น ดาว" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label for="new-staff-dept" class="block text-xs font-medium text-slate-600 mb-1">ตำแหน่ง</label>
-                  <select id="new-staff-dept" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-                </div>
-                <div>
-                  <label for="new-staff-shift" class="block text-xs font-medium text-slate-600 mb-1">เวลาเข้ากะ</label>
-                  <input id="new-staff-shift" type="time" value="17:00" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                </div>
-              </div>
-              <div>
-                <label for="new-staff-pin" class="block text-xs font-medium text-slate-600 mb-1">PIN (4 หลักสำหรับโหมดเครื่องกลาง)</label>
-                <input id="new-staff-pin" type="text" maxlength="4" pattern="\d{4}" value="1234" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition">เพิ่มรายชื่อพนักงาน</button>
-            </form>
-          </div>
-
-          <div class="glass-card rounded-2xl p-5 space-y-3 border-2 border-indigo-100">
-            <h2 class="text-sm font-bold text-indigo-950 flex items-center gap-2">
-              <i data-lucide="sheet" class="w-4 h-4 text-emerald-600"></i>
-              เชื่อมต่อ Google Sheets (Real-time)
-            </h2>
-            <p class="text-xs text-slate-500">วางลิงก์ Web App จาก Google Apps Script เพื่อให้ทุกเครื่องส่งข้อมูลเข้า Google Sheets เดียวกัน</p>
-            <div class="space-y-2.5 text-xs">
-              <div>
-                <label for="setting-sheets-url" class="block font-medium text-slate-600 mb-1">Google Apps Script Web App URL</label>
-                <input id="setting-sheets-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button id="btn-save-sheets-url" type="button" class="flex-1 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition">บันทึก &amp; ทดสอบเชื่อมต่อ</button>
-                <button id="btn-copy-staff-link" type="button" class="flex-1 py-2 px-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-semibold transition">คัดลอกลิงก์ให้พนักงาน</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="glass-card rounded-2xl p-5 space-y-4">
-            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i data-lucide="settings" class="w-4 h-4 text-indigo-600"></i>
-              ตั้งค่าพิกัดร้าน &amp; กฎการมาสาย
-            </h2>
-            <div class="space-y-3 text-xs">
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label for="setting-lat" class="block font-medium text-slate-600 mb-1">Latitude ร้าน</label>
-                  <input id="setting-lat" type="number" step="0.000001" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-                </div>
-                <div>
-                  <label for="setting-lng" class="block font-medium text-slate-600 mb-1">Longitude ร้าน</label>
-                  <input id="setting-lng" type="number" step="0.000001" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label for="setting-radius" class="block font-medium text-slate-600 mb-1">รัศมีที่อนุญาต (เมตร)</label>
-                  <input id="setting-radius" type="number" min="10" max="5000" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-                </div>
-                <div>
-                  <label for="setting-grace" class="block font-medium text-slate-600 mb-1">อนุโลมสายได้ (นาที)</label>
-                  <input id="setting-grace" type="number" min="0" max="60" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-                </div>
-              </div>
-              <div class="flex gap-2">
-                <button id="btn-use-current-loc" type="button" class="flex-1 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700 transition">ใช้พิกัดปัจจุบัน</button>
-                <button id="btn-save-settings" type="button" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold transition">บันทึกการตั้งค่า</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Staff List -->
-        <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-slate-800">รายชื่อพนักงานร้านอาหาร นาไช (<span id="staff-total-count">0</span> คน)</h2>
-            <button id="btn-reset-demo" type="button" class="text-xs text-rose-600 hover:underline font-medium">รีเซ็ตข้อมูลวันนี้</button>
-          </div>
-          <div id="staff-cards-list" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
-        </div>
-      </div>
-      </div>
-    </section>
-
   </main>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'naxay_attendance_v2';
-      const DEPARTMENTS = [
-        'แคชเชียร์',
-        'เสิร์ฟกลาง',
-        'เสิร์ฟ',
-        'เดินอาหาร',
-        'พีอาร์',
-        'แม่บ้าน'
-      ];
-
-      // รายชื่อพนักงานร้านอาหาร นาไช
+      const STORAGE_KEY = 'naxay_staff_v3';
       const DEFAULT_STAFF = [
-        { id: '01', name: 'น้อย', dept: 'แคชเชียร์', shiftStart: '16:00', pin: '1111', passkeyRegistered: false },
-        { id: '02', name: 'ข้าวโพด', dept: 'เสิร์ฟกลาง', shiftStart: '17:00', pin: '2222', passkeyRegistered: false },
-        { id: '03', name: 'โบ', dept: 'เสิร์ฟกลาง', shiftStart: '17:00', pin: '3333', passkeyRegistered: false },
-        { id: '04', name: 'น่า', dept: 'เสิร์ฟ', shiftStart: '17:00', pin: '4444', passkeyRegistered: false },
-        { id: '05', name: 'อานนท์', dept: 'เสิร์ฟ', shiftStart: '17:00', pin: '5555', passkeyRegistered: false },
-        { id: '06', name: 'พุด', dept: 'เดินอาหาร', shiftStart: '16:30', pin: '6666', passkeyRegistered: false },
-        { id: '07', name: 'เลดี้', dept: 'เดินอาหาร', shiftStart: '16:30', pin: '7777', passkeyRegistered: false },
-        { id: '08', name: 'เอ', dept: 'พีอาร์', shiftStart: '18:00', pin: '8888', passkeyRegistered: false }
+        { id: '01', name: 'น้อย', dept: 'แคชเชียร์', shiftStart: '16:00', pin: '1111' },
+        { id: '02', name: 'ข้าวโพด', dept: 'เสิร์ฟกลาง', shiftStart: '17:00', pin: '2222' },
+        { id: '03', name: 'โบ', dept: 'เสิร์ฟกลาง', shiftStart: '17:00', pin: '3333' },
+        { id: '04', name: 'น่า', dept: 'เสิร์ฟ', shiftStart: '17:00', pin: '4444' },
+        { id: '05', name: 'อานนท์', dept: 'เสิร์ฟ', shiftStart: '17:00', pin: '5555' },
+        { id: '06', name: 'พุด', dept: 'เดินอาหาร', shiftStart: '16:30', pin: '6666' },
+        { id: '07', name: 'เลดี้', dept: 'เดินอาหาร', shiftStart: '16:30', pin: '7777' },
+        { id: '08', name: 'เอ', dept: 'พีอาร์', shiftStart: '18:00', pin: '8888' }
       ];
 
       const DEFAULT_SETTINGS = {
-        shopLat: 17.975706, // Vientiane default (near That Luang)
+        shopLat: 17.975706,
         shopLng: 102.633104,
-        radiusMeters: 150,
+        radiusMeters: 200,
         graceMinutes: 5,
-        sheetsUrl: '',
-        adminPin: '1234'
+        requireGps: true,
+        sheetsUrl: ''
       };
 
       let state = {
-        mode: 'byod', // 'byod' | 'kiosk'
+        mode: 'byod',
         staff: JSON.parse(JSON.stringify(DEFAULT_STAFF)),
         settings: Object.assign({}, DEFAULT_SETTINGS),
         logs: [],
         verifiedBiometricFor: null,
-        gpsVerifiedDistance: null,
+        gpsRawDistance: null,
+        gpsEffectiveDistance: null,
+        gpsAccuracy: null,
         kioskPhotoDataUrl: null,
         cameraStream: null,
-        adminUnlocked: false
+        passkeys: {}
       };
 
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed.staff) && parsed.staff.length) state.staff = parsed.staff;
-            if (parsed.settings) state.settings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings);
-            if (Array.isArray(parsed.logs)) state.logs = parsed.logs;
+            const p = JSON.parse(raw);
+            if (Array.isArray(p.staff) && p.staff.length) state.staff = p.staff;
+            if (p.settings) state.settings = Object.assign({}, DEFAULT_SETTINGS, p.settings);
+            if (Array.isArray(p.logs)) state.logs = p.logs;
+            if (p.passkeys) state.passkeys = p.passkeys;
           }
-        } catch (e) {
-          // Ignore storage errors
-        }
+        } catch (e) {}
         try {
           const params = new URLSearchParams(window.location.search);
           const apiParam = params.get('api');
@@ -501,9 +300,7 @@
             state.settings.sheetsUrl = apiParam;
             saveState();
           }
-        } catch (e) {
-          // Ignore URL parse errors
-        }
+        } catch (e) {}
       }
 
       function saveState() {
@@ -511,11 +308,10 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             staff: state.staff,
             settings: state.settings,
-            logs: state.logs
+            logs: state.logs,
+            passkeys: state.passkeys
           }));
-        } catch (e) {
-          // Ignore storage errors
-        }
+        } catch (e) {}
       }
 
       function getTodayKey(date = new Date()) {
@@ -542,7 +338,7 @@
           error: 'bg-rose-700 text-white border-rose-600',
           info: 'bg-slate-800 text-white border-slate-700'
         };
-        el.className = `pointer-events-auto rounded-xl px-4 py-3 text-xs font-medium shadow-lg border flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
+        el.className = `pointer-events-auto rounded-xl px-4 py-3 text-xs font-medium shadow-lg border transition-all ${colors[type] || colors.info}`;
         el.textContent = message;
         container.appendChild(el);
         setTimeout(() => {
@@ -551,14 +347,23 @@
         }, 3200);
       }
 
+      function updateSheetsStatusPill(status, text) {
+        const pill = document.getElementById('sheets-status-pill');
+        if (!pill) return;
+        const dotColors = {
+          idle: 'bg-slate-400',
+          syncing: 'bg-amber-400 animate-pulse',
+          ok: 'bg-emerald-400',
+          err: 'bg-rose-400'
+        };
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColors[status] || dotColors.idle}"></span> ${text}`;
+      }
+
       function updateClock() {
         const now = new Date();
         document.getElementById('live-clock').textContent = now.toLocaleTimeString('th-TH', { hour12: false });
         document.getElementById('live-date').textContent = now.toLocaleDateString('th-TH', {
-          weekday: 'short',
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric'
+          weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
         });
       }
 
@@ -572,11 +377,11 @@
       }
 
       function calcLateMinutes(shiftStartStr, nowDate) {
-        const [sh, sm] = shiftStartStr.split(':').map(Number);
+        const [sh, sm] = String(shiftStartStr || '17:00').split(':').map(Number);
         const shiftTime = new Date(nowDate);
-        shiftTime.setHours(sh, sm, 0, 0);
+        shiftTime.setHours(sh || 17, sm || 0, 0, 0);
         const diffMin = Math.floor((nowDate - shiftTime) / 60000);
-        if (diffMin <= state.settings.graceMinutes) return 0;
+        if (diffMin <= Number(state.settings.graceMinutes || 0)) return 0;
         return diffMin;
       }
 
@@ -600,39 +405,28 @@
           opt.textContent = `#${s.id} ${s.name} — ${s.dept} (เข้า ${s.shiftStart})`;
           select.appendChild(opt);
         });
-        if (prev && state.staff.some((s) => s.id === prev)) {
-          select.value = prev;
-        }
+        if (prev && state.staff.some((s) => s.id === prev)) select.value = prev;
 
         const deptFilter = document.getElementById('filter-dept');
         const prevDept = deptFilter.value;
+        const depts = Array.from(new Set(state.staff.map((s) => s.dept).filter(Boolean)));
         deptFilter.innerHTML = '<option value="ALL">ทุกตำแหน่ง</option>';
-        DEPARTMENTS.forEach((d) => {
+        depts.forEach((d) => {
           const opt = document.createElement('option');
           opt.value = d;
           opt.textContent = d;
           deptFilter.appendChild(opt);
         });
-        deptFilter.value = prevDept || 'ALL';
-
-        const newDept = document.getElementById('new-staff-dept');
-        if (!newDept.options.length) {
-          DEPARTMENTS.forEach((d) => {
-            const opt = document.createElement('option');
-            opt.value = d;
-            opt.textContent = d;
-            newDept.appendChild(opt);
-          });
-        }
+        if (prevDept && (prevDept === 'ALL' || depts.includes(prevDept))) deptFilter.value = prevDept;
       }
 
       function renderSelectedStaffCard() {
         const staff = getSelectedStaff();
         if (!staff) return;
+        const hasKey = Boolean(state.passkeys[staff.id]);
         document.getElementById('selected-staff-avatar').textContent = staff.name.slice(0, 2);
         document.getElementById('selected-staff-name').textContent = `#${staff.id} ${staff.name}`;
-        document.getElementById('selected-staff-meta').textContent = `${staff.dept} • เข้ากะ ${staff.shiftStart} น. • ${staff.passkeyRegistered ? 'ลงทะเบียนลายนิ้วมือแล้ว' : 'ยังไม่ลงทะเบียนลายนิ้วมือ'}`;
-        document.getElementById('kiosk-pin-sample').textContent = staff.pin;
+        document.getElementById('selected-staff-meta').textContent = `${staff.dept} • เข้ากะ ${staff.shiftStart} น. • ${hasKey ? 'ลงทะเบียนลายนิ้วมือแล้ว' : 'ยังไม่ลงทะเบียนลายนิ้วมือ'}`;
 
         const todayLog = getTodayLogForStaff(staff.id);
         const pill = document.getElementById('selected-staff-status-pill');
@@ -644,7 +438,7 @@
           pill.textContent = 'ยังไม่เข้างาน';
           btnIn.disabled = false;
           btnOut.disabled = true;
-        } else if (todayLog && !todayLog.checkOutIso) {
+        } else if (!todayLog.checkOutIso) {
           pill.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
           pill.textContent = `เข้างาน ${formatTime(todayLog.checkInIso)}`;
           btnIn.disabled = true;
@@ -663,66 +457,12 @@
         }
       }
 
-      function renderKPIsAndRecent() {
-        const today = getTodayKey();
-        const todayLogs = state.logs.filter((l) => l.dateStr === today);
-        const checkedIn = todayLogs.length;
-        const late = todayLogs.filter((l) => l.lateMinutes > 0).length;
-        const checkedOut = todayLogs.filter((l) => Boolean(l.checkOutIso)).length;
-        const absent = Math.max(0, state.staff.length - checkedIn);
-
-        document.getElementById('kpi-checked-in').textContent = checkedIn;
-        document.getElementById('kpi-late').textContent = late;
-        document.getElementById('kpi-checked-out').textContent = checkedOut;
-        document.getElementById('kpi-absent').textContent = absent;
-        document.getElementById('badge-log-count').textContent = todayLogs.length;
-
-        const recentEl = document.getElementById('recent-scans-list');
-        if (!todayLogs.length) {
-          recentEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">ยังไม่มีรายการสแกนวันนี้</div>';
-          return;
-        }
-
-        const sorted = [...todayLogs].sort((a, b) => {
-          const ta = new Date(a.checkOutIso || a.checkInIso).getTime();
-          const tb = new Date(b.checkOutIso || b.checkInIso).getTime();
-          return tb - ta;
-        });
-
-        recentEl.innerHTML = sorted.map((log) => {
-          const staff = state.staff.find((s) => s.id === log.staffId) || { name: log.staffId, dept: '-' };
-          const isOut = Boolean(log.checkOutIso);
-          const timeLabel = isOut ? `ออก ${formatTime(log.checkOutIso)}` : `เข้า ${formatTime(log.checkInIso)}`;
-          const badge = log.lateMinutes > 0
-            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">สาย ${log.lateMinutes} น.</span>`
-            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">ตรงเวลา</span>';
-
-          return `
-            <div class="p-2.5 rounded-xl border border-slate-200/80 bg-white flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${log.photoDataUrl
-                  ? `<img src="${log.photoDataUrl}" alt="selfie" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0" />`
-                  : `<div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-800 font-bold text-xs flex items-center justify-center shrink-0">${staff.name.slice(0, 2)}</div>`
-                }
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-slate-800 truncate">#${log.staffId} ${staff.name}</div>
-                  <div class="text-[11px] text-slate-500 truncate">${staff.dept} • ${log.method}</div>
-                </div>
-              </div>
-              <div class="text-right shrink-0 space-y-0.5">
-                <div class="text-xs font-semibold ${isOut ? 'text-sky-700' : 'text-emerald-700'}">${timeLabel}</div>
-                <div>${badge}</div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
       function renderLogsTable() {
         const tbody = document.getElementById('logs-table-body');
         const deptFilter = document.getElementById('filter-dept').value;
         const today = getTodayKey();
         const todayLogs = state.logs.filter((l) => l.dateStr === today);
+        document.getElementById('badge-log-count').textContent = todayLogs.length;
 
         const rows = state.staff
           .filter((s) => deptFilter === 'ALL' || s.dept === deptFilter)
@@ -738,7 +478,6 @@
                 statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">ปกติ</span>';
               }
             }
-
             return `
               <tr class="hover:bg-slate-50/70">
                 <td class="py-2.5 px-3 font-semibold text-slate-800">#${s.id} ${s.name}</td>
@@ -746,176 +485,103 @@
                 <td class="py-2.5 px-3 tabular-nums text-slate-600">${s.shiftStart}</td>
                 <td class="py-2.5 px-3 tabular-nums font-medium text-emerald-700">${log ? formatTime(log.checkInIso) : '—'}</td>
                 <td class="py-2.5 px-3 tabular-nums font-medium text-sky-700">${log && log.checkOutIso ? formatTime(log.checkOutIso) : '—'}</td>
-                <td class="py-2.5 px-3 text-xs text-slate-500">${log ? log.method : '—'}</td>
                 <td class="py-2.5 px-3">${statusBadge}</td>
               </tr>
             `;
           });
-
-        tbody.innerHTML = rows.join('') || '<tr><td colspan="7" class="py-6 text-center text-slate-400">ไม่พบข้อมูลพนักงานในตำแหน่งนี้</td></tr>';
-      }
-
-      function renderStaffList() {
-        document.getElementById('staff-total-count').textContent = state.staff.length;
-        const listEl = document.getElementById('staff-cards-list');
-        listEl.innerHTML = state.staff.map((s) => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-800 font-bold text-xs flex items-center justify-center">${s.name.slice(0, 2)}</div>
-              <div>
-                <div class="text-sm font-bold text-slate-800">#${s.id} ${s.name}</div>
-                <div class="text-xs text-slate-500">${s.dept} • เข้ากะ ${s.shiftStart} • PIN: ${s.pin}</div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${s.passkeyRegistered ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
-                ${s.passkeyRegistered ? 'มี Passkey' : 'ไม่มี Passkey'}
-              </span>
-              <button type="button" data-edit-staff="${s.id}" class="px-2 py-1 rounded-lg text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition" title="แก้ไขเวลาเข้ากะ/ข้อมูล">
-                แก้ไข
-              </button>
-              <button type="button" data-delete-staff="${s.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ลบพนักงาน">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-        `).join('');
-
-        listEl.querySelectorAll('[data-edit-staff]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-edit-staff');
-            const st = state.staff.find((x) => x.id === id);
-            if (!st) return;
-            document.getElementById('new-staff-id').value = st.id;
-            document.getElementById('new-staff-name').value = st.name;
-            document.getElementById('new-staff-dept').value = st.dept;
-            document.getElementById('new-staff-shift').value = st.shiftStart;
-            document.getElementById('new-staff-pin').value = st.pin;
-            showToast(`โหลดข้อมูลของ ${st.name} ลงในฟอร์มด้านซ้ายแล้ว กดบันทึกเพื่ออัปเดต`, 'info');
-          });
-        });
-
-        listEl.querySelectorAll('[data-delete-staff]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-delete-staff');
-            if (state.staff.length <= 1) {
-              showToast('ต้องมีพนักงานอย่างน้อย 1 คนในระบบ', 'warning');
-              return;
-            }
-            state.staff = state.staff.filter((s) => s.id !== id);
-            saveState();
-            renderAll();
-            showToast('ลบรายชื่อพนักงานเรียบร้อย', 'info');
-          });
-        });
-
-        if (window.lucide) window.lucide.createIcons();
-      }
-
-      function updateSheetsStatusPill(status, text) {
-        const pill = document.getElementById('sheets-status-pill');
-        if (!pill) return;
-        const dotColors = {
-          idle: 'bg-slate-400',
-          syncing: 'bg-amber-400 animate-pulse',
-          ok: 'bg-emerald-400',
-          err: 'bg-rose-400'
-        };
-        pill.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColors[status] || dotColors.idle}"></span> ${text}`;
-      }
-
-      function renderSettingsInputs() {
-        document.getElementById('setting-lat').value = state.settings.shopLat;
-        document.getElementById('setting-lng').value = state.settings.shopLng;
-        document.getElementById('setting-radius').value = state.settings.radiusMeters;
-        document.getElementById('setting-grace').value = state.settings.graceMinutes;
-        document.getElementById('setting-sheets-url').value = state.settings.sheetsUrl || '';
-        if (state.settings.sheetsUrl) {
-          updateSheetsStatusPill('ok', 'เชื่อม Google Sheets แล้ว');
-        } else {
-          updateSheetsStatusPill('idle', 'ยังไม่เชื่อม Sheets');
-        }
-      }
-
-      async function syncFromSheets(silent = false) {
-        const url = (state.settings.sheetsUrl || '').trim();
-        if (!url || !url.startsWith('https://script.google.com/')) {
-          if (!silent) showToast('กรุณาใส่ Google Apps Script URL ที่ถูกต้องในแท็บ พนักงาน & ตั้งค่า', 'warning');
-          return false;
-        }
-        updateSheetsStatusPill('syncing', 'กำลังซิงค์...');
-        try {
-          const today = getTodayKey();
-          const res = await fetch(`${url}?date=${encodeURIComponent(today)}&_t=${Date.now()}`);
-          const json = await res.json();
-          if (json && json.ok && Array.isArray(json.logs)) {
-            const otherDays = state.logs.filter((l) => l.dateStr !== today);
-            const mergedToday = json.logs.map((item) => ({
-              id: `sheet_${item.dateStr}_${item.staffId}`,
-              staffId: item.staffId,
-              dateStr: item.dateStr,
-              checkInIso: item.checkInTime || null,
-              checkOutIso: item.checkOutTime || null,
-              lateMinutes: Number(item.lateMinutes) || 0,
-              method: item.method || 'Google Sheets',
-              photoDataUrl: null
-            }));
-            state.logs = otherDays.concat(mergedToday);
-            saveState();
-            renderAll();
-            updateSheetsStatusPill('ok', 'ซิงค์ Google Sheets แล้ว');
-            if (!silent) showToast(`ดึงข้อมูลจาก Google Sheets สำเร็จ (${mergedToday.length} รายการ)`, 'success');
-            return true;
-          }
-          throw new Error((json && json.error) || 'Invalid response');
-        } catch (err) {
-          updateSheetsStatusPill('err', 'ซิงค์ไม่สำเร็จ');
-          if (!silent) showToast('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้ กรุณาตรวจสิทธิ์ Anyone ของ Apps Script', 'error');
-          return false;
-        }
-      }
-
-      async function pushToSheets(payload) {
-        const url = (state.settings.sheetsUrl || '').trim();
-        if (!url || !url.startsWith('https://script.google.com/')) return;
-        updateSheetsStatusPill('syncing', 'กำลังส่งข้อมูล...');
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            body: JSON.stringify(payload)
-          });
-          const json = await res.json();
-          if (json && json.ok) {
-            updateSheetsStatusPill('ok', 'บันทึกลง Sheets แล้ว');
-            showToast('ส่งข้อมูลเข้า Google Sheets เรียบร้อย', 'success');
-          } else {
-            throw new Error((json && json.error) || 'Push failed');
-          }
-        } catch (err) {
-          updateSheetsStatusPill('err', 'ส่งไม่สำเร็จ');
-          showToast('บันทึกในเครื่องแล้ว แต่ส่งเข้า Google Sheets ไม่สำเร็จ', 'warning');
-        }
+        tbody.innerHTML = rows.join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-400">ไม่พบข้อมูลพนักงาน</td></tr>';
       }
 
       function renderAll() {
         renderStaffSelectors();
         renderSelectedStaffCard();
-        renderKPIsAndRecent();
         renderLogsTable();
-        renderStaffList();
-        renderSettingsInputs();
         if (window.lucide) window.lucide.createIcons();
       }
 
-      // ==================== WEBAUTHN & GPS ====================
+      // ==================== IMPROVED GPS (ANTI-DRIFT) ====================
+      function applyGpsPosition(pos) {
+        const rawDist = haversineMeters(pos.coords.latitude, pos.coords.longitude, state.settings.shopLat, state.settings.shopLng);
+        const acc = Math.round(pos.coords.accuracy || 0);
+        // Compensate indoor GPS drift up to 80m based on reported accuracy
+        const effectiveDist = Math.max(0, rawDist - Math.min(acc, 80));
+
+        state.gpsRawDistance = rawDist;
+        state.gpsEffectiveDistance = effectiveDist;
+        state.gpsAccuracy = acc;
+
+        const statusEl = document.getElementById('gps-status-text');
+        const noteEl = document.getElementById('gps-accuracy-note');
+        noteEl.classList.remove('hidden');
+        noteEl.textContent = `ระยะจริง ${rawDist} ม. (ความแม่นยำมือถือ ±${acc} ม. • รัศมีที่อนุญาต ${state.settings.radiusMeters} ม.)`;
+
+        if (effectiveDist <= state.settings.radiusMeters) {
+          statusEl.textContent = `อยู่ภายในร้าน (ระยะชดเชย ${effectiveDist} ม.)`;
+          statusEl.className = 'text-emerald-700 font-semibold';
+          return true;
+        } else {
+          statusEl.textContent = `อยู่นอกระยะร้าน (${rawDist} ม.)`;
+          statusEl.className = 'text-rose-700 font-semibold';
+          return false;
+        }
+      }
+
+      function checkRealGPS() {
+        const statusEl = document.getElementById('gps-status-text');
+        const noteEl = document.getElementById('gps-accuracy-note');
+        if (!navigator.geolocation) {
+          statusEl.textContent = 'เบราว์เซอร์ไม่รองรับ GPS';
+          return;
+        }
+        statusEl.textContent = 'กำลังจับสัญญาณ GPS แบบแม่นยำสูง...';
+        statusEl.className = 'text-amber-700 font-medium';
+        noteEl.classList.add('hidden');
+
+        // Use watchPosition briefly (up to 4s) with maximumAge: 0 so indoor phones refine coarse cell fixes
+        let bestPos = null;
+        let watchId = null;
+        const finish = () => {
+          if (watchId !== null) {
+            navigator.geolocation.clearWatch(watchId);
+            watchId = null;
+          }
+          if (bestPos) {
+            const ok = applyGpsPosition(bestPos);
+            showToast(ok ? 'ตรวจสอบพิกัด GPS ผ่านแล้ว' : `GPS ยังห่างจากร้าน (${state.gpsRawDistance} ม.) ลองกดเช็กใหม่อีกครั้ง`, ok ? 'success' : 'warning');
+          }
+        };
+
+        const timer = setTimeout(finish, 4000);
+        watchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            if (!bestPos || pos.coords.accuracy < bestPos.coords.accuracy) {
+              bestPos = pos;
+            }
+            if (pos.coords.accuracy <= 35) {
+              clearTimeout(timer);
+              finish();
+            }
+          },
+          () => {
+            clearTimeout(timer);
+            if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+            statusEl.textContent = 'ไม่สามารถเข้าถึง GPS ได้ — กด "จำลองอยู่ร้าน" หรือใช้โหมดเครื่องกลาง';
+            statusEl.className = 'text-rose-700 font-medium';
+            showToast('ไม่ได้รับสิทธิ์เข้าถึง GPS', 'warning');
+          },
+          { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+        );
+      }
+
+      // ==================== WEBAUTHN ====================
       function checkWebAuthnSupport() {
         const badge = document.getElementById('webauthn-support-badge');
         const supported = typeof window.PublicKeyCredential !== 'undefined' && navigator.credentials && typeof navigator.credentials.create === 'function';
         if (supported) {
-          badge.textContent = 'เบราว์เซอร์รองรับ WebAuthn';
+          badge.textContent = 'รองรับสแกนนิ้ว WebAuthn';
           badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
         } else {
-          badge.textContent = 'ใช้โหมดทดสอบ (Preview)';
+          badge.textContent = 'โหมดทดสอบ (Preview)';
           badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
         }
       }
@@ -924,11 +590,10 @@
         const staff = getSelectedStaff();
         if (!staff) return;
         if (!window.PublicKeyCredential || !navigator.credentials) {
-          staff.passkeyRegistered = true;
+          state.passkeys[staff.id] = true;
           saveState();
           renderSelectedStaffCard();
-          renderStaffList();
-          showToast(`ลงทะเบียนจำลองให้ ${staff.name} แล้ว (เบราว์เซอร์นี้ไม่รองรับ WebAuthn จริง)`, 'warning');
+          showToast(`ลงทะเบียนจำลองให้ ${staff.name} แล้ว`, 'warning');
           return;
         }
         try {
@@ -945,10 +610,9 @@
               timeout: 60000
             }
           });
-          staff.passkeyRegistered = true;
+          state.passkeys[staff.id] = true;
           saveState();
           renderSelectedStaffCard();
-          renderStaffList();
           showToast(`ลงทะเบียนลายนิ้วมือให้ ${staff.name} สำเร็จ!`, 'success');
         } catch (err) {
           showToast('ไม่สามารถเปิดสแกนนิ้วบนเบราว์เซอร์นี้ได้ กด "ทดสอบสแกน (Demo)" แทนได้ครับ', 'warning');
@@ -960,30 +624,22 @@
         if (!staff) return;
         const ring = document.getElementById('fingerprint-ring');
         ring.classList.remove('hidden');
-
         if (!window.PublicKeyCredential || !navigator.credentials) {
           ring.classList.add('hidden');
           showToast('สภาพแวดล้อม Preview ไม่รองรับ WebAuthn จริง กด "ทดสอบสแกน (Demo)" ได้เลยครับ', 'warning');
           return;
         }
-
         try {
           const challenge = new Uint8Array(32);
           crypto.getRandomValues(challenge);
-          await navigator.credentials.get({
-            publicKey: {
-              challenge,
-              userVerification: 'required',
-              timeout: 60000
-            }
-          });
+          await navigator.credentials.get({ publicKey: { challenge, userVerification: 'required', timeout: 60000 } });
           state.verifiedBiometricFor = staff.id;
           const msg = document.getElementById('biometric-result-msg');
           msg.textContent = `ยืนยันลายนิ้วมือของ ${staff.name} ผ่านแล้ว! กดปุ่มบันทึกเข้า/ออกงานด้านล่างได้เลย`;
           msg.className = 'text-xs text-emerald-700 font-semibold text-center';
           showToast(`ยืนยันตัวตน ${staff.name} สำเร็จ`, 'success');
         } catch (err) {
-          showToast('การสแกนนิ้วถูกยกเลิกหรือถูกบล็อกใน Preview — ลองกด "ทดสอบสแกน (Demo)" ครับ', 'warning');
+          showToast('การสแกนนิ้วถูกยกเลิก — ลองกด "ทดสอบสแกน (Demo)" ครับ', 'warning');
         } finally {
           ring.classList.add('hidden');
         }
@@ -993,41 +649,16 @@
         const staff = getSelectedStaff();
         if (!staff) return;
         state.verifiedBiometricFor = staff.id;
-        if (state.gpsVerifiedDistance === null) {
-          state.gpsVerifiedDistance = 12;
-          document.getElementById('gps-status-text').textContent = 'อยู่ภายในร้าน (ห่าง 12 ม. — จำลอง)';
+        if (state.gpsEffectiveDistance === null) {
+          state.gpsRawDistance = 12;
+          state.gpsEffectiveDistance = 12;
+          document.getElementById('gps-status-text').textContent = 'อยู่ภายในร้าน (จำลอง 12 ม.)';
+          document.getElementById('gps-status-text').className = 'text-emerald-700 font-semibold';
         }
         const msg = document.getElementById('biometric-result-msg');
         msg.textContent = `ยืนยันตัวตนจำลองของ ${staff.name} ผ่านแล้ว! กดปุ่มบันทึกเข้า/ออกงานด้านล่าง`;
         msg.className = 'text-xs text-emerald-700 font-semibold text-center';
         showToast(`จำลองสแกนลายนิ้วมือ ${staff.name} สำเร็จ`, 'success');
-      }
-
-      function checkRealGPS() {
-        const statusEl = document.getElementById('gps-status-text');
-        if (!navigator.geolocation) {
-          statusEl.textContent = 'เบราว์เซอร์ไม่รองรับ GPS';
-          return;
-        }
-        statusEl.textContent = 'กำลังดึงพิกัด GPS...';
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const dist = haversineMeters(pos.coords.latitude, pos.coords.longitude, state.settings.shopLat, state.settings.shopLng);
-            state.gpsVerifiedDistance = dist;
-            if (dist <= state.settings.radiusMeters) {
-              statusEl.textContent = `อยู่ภายในร้าน (ห่าง ${dist} ม.)`;
-              showToast(`GPS ผ่าน: ห่างจากร้าน ${dist} เมตร`, 'success');
-            } else {
-              statusEl.textContent = `อยู่นอกระยะร้าน (ห่าง ${dist} ม. / เกิน ${state.settings.radiusMeters} ม.)`;
-              showToast(`อยู่นอกพื้นที่ร้าน (${dist} ม.)`, 'warning');
-            }
-          },
-          () => {
-            statusEl.textContent = 'ไม่สามารถเข้าถึง GPS ได้ — กด "จำลองอยู่ร้าน" เพื่อทดสอบ';
-            showToast('ไม่ได้รับสิทธิ์เข้าถึง GPS', 'warning');
-          },
-          { enableHighAccuracy: true, timeout: 8000 }
-        );
       }
 
       // ==================== KIOSK CAMERA ====================
@@ -1036,7 +667,7 @@
         const canvas = document.getElementById('kiosk-canvas');
         const placeholder = document.getElementById('kiosk-camera-placeholder');
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('ไม่รองรับกล้องในเบราว์เซอร์นี้ กด "รูปจำลอง" แทนได้ครับ', 'warning');
+          showToast('ไม่รองรับกล้อง กด "รูปจำลอง" แทนได้ครับ', 'warning');
           return;
         }
         try {
@@ -1060,8 +691,7 @@
         }
         canvas.width = video.videoWidth || 320;
         canvas.height = video.videoHeight || 240;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
         state.kioskPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.7);
         video.classList.add('hidden');
         canvas.classList.remove('hidden');
@@ -1089,7 +719,6 @@
         ctx.fillStyle = '#ffffff';
         ctx.font = '14px sans-serif';
         ctx.fillText(`Naxay Selfie • ${new Date().toLocaleTimeString('th-TH', { hour12: false })}`, 160, 195);
-
         state.kioskPhotoDataUrl = canvas.toDataURL('image/png');
         video.classList.add('hidden');
         placeholder.classList.add('hidden');
@@ -1097,36 +726,107 @@
         showToast('สร้างรูปถ่ายยืนยันจำลองแล้ว', 'success');
       }
 
+      // ==================== GOOGLE SHEETS SYNC ====================
+      async function syncFromSheets(silent = false) {
+        const url = (state.settings.sheetsUrl || '').trim();
+        if (!url || !url.startsWith('https://script.google.com/')) {
+          if (!silent) showToast('ยังไม่ได้เชื่อมต่อ Google Sheets (เปิดผ่านลิงก์จากผู้จัดการ)', 'warning');
+          return false;
+        }
+        updateSheetsStatusPill('syncing', 'กำลังซิงค์...');
+        try {
+          const today = getTodayKey();
+          const res = await fetch(`${url}?date=${encodeURIComponent(today)}&_t=${Date.now()}`);
+          const json = await res.json();
+          if (json && json.ok) {
+            if (Array.isArray(json.staff) && json.staff.length) {
+              state.staff = json.staff;
+            }
+            if (json.settings && Object.keys(json.settings).length) {
+              if (json.settings.shopLat) state.settings.shopLat = Number(json.settings.shopLat);
+              if (json.settings.shopLng) state.settings.shopLng = Number(json.settings.shopLng);
+              if (json.settings.radiusMeters) state.settings.radiusMeters = Number(json.settings.radiusMeters);
+              if (json.settings.graceMinutes !== undefined) state.settings.graceMinutes = Number(json.settings.graceMinutes);
+              if (json.settings.requireGps !== undefined) state.settings.requireGps = String(json.settings.requireGps) !== 'false';
+            }
+            if (Array.isArray(json.logs)) {
+              const otherDays = state.logs.filter((l) => l.dateStr !== today);
+              const mergedToday = json.logs.map((item) => ({
+                id: `sheet_${item.dateStr}_${item.staffId}`,
+                staffId: item.staffId,
+                dateStr: item.dateStr,
+                checkInIso: item.checkInTime || null,
+                checkOutIso: item.checkOutTime || null,
+                lateMinutes: Number(item.lateMinutes) || 0,
+                method: item.method || 'Google Sheets'
+              }));
+              state.logs = otherDays.concat(mergedToday);
+            }
+            saveState();
+            renderAll();
+            updateSheetsStatusPill('ok', `ซิงค์แล้ว ${json.serverTime || ''}`);
+            if (!silent) showToast('อัปเดตข้อมูลล่าสุดจาก Google Sheets แล้ว', 'success');
+            return true;
+          }
+          throw new Error((json && json.error) || 'Invalid response');
+        } catch (err) {
+          updateSheetsStatusPill('err', 'ซิงค์ไม่สำเร็จ');
+          if (!silent) showToast('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้', 'error');
+          return false;
+        }
+      }
+
+      async function pushToSheets(payload) {
+        const url = (state.settings.sheetsUrl || '').trim();
+        if (!url || !url.startsWith('https://script.google.com/')) return;
+        updateSheetsStatusPill('syncing', 'กำลังส่งข้อมูล...');
+        try {
+          const res = await fetch(url, { method: 'POST', body: JSON.stringify(payload) });
+          const json = await res.json();
+          if (json && json.ok) {
+            updateSheetsStatusPill('ok', 'บันทึกลง Sheets แล้ว');
+            showToast('ส่งข้อมูลเข้า Google Sheets เรียบร้อย', 'success');
+          } else {
+            throw new Error((json && json.error) || 'Push failed');
+          }
+        } catch (err) {
+          updateSheetsStatusPill('err', 'ส่งไม่สำเร็จ');
+          showToast('บันทึกในเครื่องแล้ว แต่ส่งเข้า Google Sheets ไม่สำเร็จ', 'warning');
+        }
+      }
+
       // ==================== CLOCK IN / OUT ====================
       function validateBeforePunch() {
         const staff = getSelectedStaff();
         if (!staff) return { ok: false };
-
         if (state.mode === 'byod') {
           if (state.verifiedBiometricFor !== staff.id) {
             showToast('กรุณาสแกนลายนิ้วมือ (หรือกดทดสอบสแกน) ก่อนบันทึกเวลา', 'warning');
             return { ok: false };
           }
-          if (state.gpsVerifiedDistance === null) {
-            showToast('กรุณาตรวจสอบพิกัด GPS หรือกด "จำลองอยู่ร้าน" ก่อน', 'warning');
-            return { ok: false };
+          if (state.settings.requireGps) {
+            if (state.gpsEffectiveDistance === null) {
+              showToast('กรุณากด "เช็ก GPS ใหม่" ก่อนบันทึกเวลา', 'warning');
+              return { ok: false };
+            }
+            if (state.gpsEffectiveDistance > state.settings.radiusMeters) {
+              showToast(`อยู่นอกพื้นที่ร้าน (${state.gpsRawDistance} ม.) ไม่สามารถเช็กอินได้`, 'error');
+              return { ok: false };
+            }
           }
-          if (state.gpsVerifiedDistance > state.settings.radiusMeters) {
-            showToast(`อยู่นอกพื้นที่ร้าน (${state.gpsVerifiedDistance} ม.) ไม่สามารถเช็กอินได้`, 'error');
-            return { ok: false };
-          }
-          return { ok: true, method: `ลายนิ้วมือ + GPS (${state.gpsVerifiedDistance}ม.)`, photoDataUrl: null };
+          const distLabel = state.gpsRawDistance !== null ? `${state.gpsRawDistance}ม.` : 'ไม่บังคับ GPS';
+          return { ok: true, method: `ลายนิ้วมือ + GPS (${distLabel})` };
         } else {
           const pin = document.getElementById('kiosk-pin-input').value.trim();
           if (pin !== staff.pin) {
-            showToast(`รหัส PIN ไม่ถูกต้อง (รหัสของ ${staff.name} คือ ${staff.pin})`, 'error');
+            showToast('รหัส PIN ไม่ถูกต้อง', 'error');
             return { ok: false };
           }
           if (!state.kioskPhotoDataUrl) {
             showToast('กรุณาถ่ายรูป (หรือกดรูปจำลอง) ก่อนบันทึกเวลา', 'warning');
             return { ok: false };
           }
-          return { ok: true, method: 'PIN + รูปถ่ายเครื่องกลาง', photoDataUrl: state.kioskPhotoDataUrl };
+          return { ok: true, method: 'PIN + รูปถ่ายเครื่องกลาง' };
         }
       }
 
@@ -1134,46 +834,31 @@
         const staff = getSelectedStaff();
         const check = validateBeforePunch();
         if (!check.ok) return;
-
         const now = new Date();
         const today = getTodayKey(now);
-        const existing = getTodayLogForStaff(staff.id);
-        if (existing) {
+        if (getTodayLogForStaff(staff.id)) {
           showToast(`${staff.name} บันทึกเข้างานวันนี้ไปแล้ว`, 'warning');
           return;
         }
-
         const lateMinutes = calcLateMinutes(staff.shiftStart, now);
+        const timeStr = formatTime(now.toISOString());
         state.logs.push({
           id: `log_${Date.now()}`,
           staffId: staff.id,
           dateStr: today,
-          checkInIso: now.toISOString(),
+          checkInIso: timeStr,
           checkOutIso: null,
           lateMinutes,
-          method: check.method,
-          photoDataUrl: check.photoDataUrl
+          method: check.method
         });
         saveState();
         document.getElementById('kiosk-pin-input').value = '';
         state.kioskPhotoDataUrl = null;
         renderAll();
-        showToast(
-          lateMinutes > 0
-            ? `บันทึกเข้างาน ${staff.name} แล้ว (สาย ${lateMinutes} นาที)`
-            : `บันทึกเข้างาน ${staff.name} เรียบร้อย (ตรงเวลา)`,
-          lateMinutes > 0 ? 'warning' : 'success'
-        );
+        showToast(lateMinutes > 0 ? `บันทึกเข้างาน ${staff.name} (สาย ${lateMinutes} นาที)` : `บันทึกเข้างาน ${staff.name} เรียบร้อย`, lateMinutes > 0 ? 'warning' : 'success');
         pushToSheets({
-          action: 'checkin',
-          dateStr: today,
-          staffId: staff.id,
-          name: staff.name,
-          dept: staff.dept,
-          shiftStart: staff.shiftStart,
-          timeStr: formatTime(now.toISOString()),
-          lateMinutes,
-          method: check.method
+          action: 'checkin', dateStr: today, staffId: staff.id, name: staff.name,
+          dept: staff.dept, shiftStart: staff.shiftStart, timeStr, lateMinutes, method: check.method
         });
       }
 
@@ -1181,7 +866,6 @@
         const staff = getSelectedStaff();
         const check = validateBeforePunch();
         if (!check.ok) return;
-
         const log = getTodayLogForStaff(staff.id);
         if (!log) {
           showToast(`ไม่พบข้อมูลเข้างานของ ${staff.name} วันนี้`, 'warning');
@@ -1191,61 +875,18 @@
           showToast(`${staff.name} บันทึกออกงานไปแล้ว`, 'warning');
           return;
         }
-
-        const outIso = new Date().toISOString();
-        log.checkOutIso = outIso;
+        const timeStr = formatTime(new Date().toISOString());
+        log.checkOutIso = timeStr;
         saveState();
         document.getElementById('kiosk-pin-input').value = '';
         state.kioskPhotoDataUrl = null;
         renderAll();
         showToast(`บันทึกออกงาน ${staff.name} เรียบร้อย`, 'success');
-        pushToSheets({
-          action: 'checkout',
-          dateStr: log.dateStr,
-          staffId: staff.id,
-          timeStr: formatTime(outIso)
-        });
+        pushToSheets({ action: 'checkout', dateStr: log.dateStr, staffId: staff.id, timeStr });
       }
 
-      function exportCSV() {
-        const today = getTodayKey();
-        const todayLogs = state.logs.filter((l) => l.dateStr === today);
-        const headers = ['Date', 'Staff_ID', 'Name', 'Position', 'Shift_Start', 'Clock_In', 'Clock_Out', 'Late_Minutes', 'Method'];
-        const lines = [headers.join(',')];
-
-        state.staff.forEach((s) => {
-          const log = todayLogs.find((l) => l.staffId === s.id);
-          const row = [
-            today,
-            s.id,
-            `"${s.name.replace(/"/g, '""')}"`,
-            `"${s.dept}"`,
-            s.shiftStart,
-            log ? formatTime(log.checkInIso) : '',
-            log && log.checkOutIso ? formatTime(log.checkOutIso) : '',
-            log ? log.lateMinutes : 0,
-            log ? `"${log.method}"` : ''
-          ];
-          lines.push(row.join(','));
-        });
-
-        const bom = '\uFEFF';
-        const blob = new Blob([bom + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `naxay_attendance_${today}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว', 'success');
-      }
-
-      // ==================== EVENT WIRING ====================
       function switchTab(tabName) {
-        const tabs = ['checkin', 'logs', 'staff'];
-        tabs.forEach((t) => {
+        ['checkin', 'logs'].forEach((t) => {
           const btn = document.getElementById(`tab-btn-${t}`);
           const view = document.getElementById(`view-${t}`);
           if (t === tabName) {
@@ -1256,6 +897,9 @@
             view.classList.add('hidden');
           }
         });
+        if (tabName === 'logs' && state.settings.sheetsUrl) {
+          syncFromSheets(true);
+        }
       }
 
       function switchMode(mode) {
@@ -1264,208 +908,52 @@
         const btnKiosk = document.getElementById('mode-btn-kiosk');
         const panelByod = document.getElementById('panel-byod');
         const panelKiosk = document.getElementById('panel-kiosk');
-        const infoText = document.getElementById('mode-explanation-text');
-
         if (mode === 'byod') {
           btnByod.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-900 shadow-sm transition';
           btnKiosk.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
           panelByod.classList.remove('hidden');
           panelKiosk.classList.add('hidden');
-          infoText.innerHTML = '<strong>โหมดมือถือส่วนตัว (WebAuthn):</strong> พนักงานกดลงทะเบียนลายนิ้วมือ/Face ID บนมือถือของตัวเอง 1 ครั้ง จากนั้นสแกนเข้างานได้ทันทีพร้อมตรวจพิกัด GPS ว่าร้านอยู่ในระยะที่กำหนด';
         } else {
           btnKiosk.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-900 shadow-sm transition';
           btnByod.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
           panelKiosk.classList.remove('hidden');
           panelByod.classList.add('hidden');
-          infoText.innerHTML = '<strong>โหมดเครื่องกลางที่ร้าน (Kiosk):</strong> สำหรับวางมือถือ/แท็บเล็ตไว้หน้าร้านเครื่องเดียว พนักงานเลือกชื่อ กรอก PIN 4 หลัก และถ่ายรูป Selfie ยืนยันตัวตน (เพราะเว็บเบราว์เซอร์ไม่สามารถแยกลายนิ้วมือหลายคนบนเครื่องเดียวกันได้)';
         }
       }
 
       document.getElementById('tab-btn-checkin').addEventListener('click', () => switchTab('checkin'));
       document.getElementById('tab-btn-logs').addEventListener('click', () => switchTab('logs'));
-      document.getElementById('tab-btn-staff').addEventListener('click', () => switchTab('staff'));
-
       document.getElementById('mode-btn-byod').addEventListener('click', () => switchMode('byod'));
       document.getElementById('mode-btn-kiosk').addEventListener('click', () => switchMode('kiosk'));
-
       document.getElementById('checkin-staff-select').addEventListener('change', renderSelectedStaffCard);
       document.getElementById('filter-dept').addEventListener('change', renderLogsTable);
-
       document.getElementById('btn-register-passkey').addEventListener('click', registerRealPasskey);
       document.getElementById('btn-scan-biometric').addEventListener('click', verifyRealBiometric);
       document.getElementById('btn-demo-biometric').addEventListener('click', verifyDemoBiometric);
-
       document.getElementById('btn-check-gps').addEventListener('click', checkRealGPS);
       document.getElementById('btn-demo-gps').addEventListener('click', () => {
-        state.gpsVerifiedDistance = 12;
-        document.getElementById('gps-status-text').textContent = 'อยู่ภายในร้าน (ห่าง 12 ม. — จำลอง)';
+        state.gpsRawDistance = 12;
+        state.gpsEffectiveDistance = 12;
+        document.getElementById('gps-status-text').textContent = 'อยู่ภายในร้าน (จำลอง 12 ม.)';
+        document.getElementById('gps-status-text').className = 'text-emerald-700 font-semibold';
         showToast('จำลองพิกัด GPS: อยู่ภายในร้าน', 'success');
       });
-
       document.getElementById('btn-start-camera').addEventListener('click', startCamera);
       document.getElementById('btn-take-photo').addEventListener('click', capturePhoto);
       document.getElementById('btn-demo-photo').addEventListener('click', captureDemoPhoto);
-
       document.getElementById('btn-clock-in').addEventListener('click', handleClockIn);
       document.getElementById('btn-clock-out').addEventListener('click', handleClockOut);
-      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
-
-      document.getElementById('form-add-staff').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const id = document.getElementById('new-staff-id').value.trim();
-        const name = document.getElementById('new-staff-name').value.trim();
-        const dept = document.getElementById('new-staff-dept').value;
-        const shiftStart = document.getElementById('new-staff-shift').value;
-        const pin = document.getElementById('new-staff-pin').value.trim();
-
-        const existingIdx = state.staff.findIndex((s) => s.id === id);
-        if (existingIdx !== -1) {
-          state.staff[existingIdx] = Object.assign({}, state.staff[existingIdx], { name, dept, shiftStart, pin });
-          saveState();
-          renderAll();
-          e.target.reset();
-          document.getElementById('new-staff-shift').value = '17:00';
-          document.getElementById('new-staff-pin').value = '1234';
-          showToast(`อัปเดตข้อมูล ${name} (เข้ากะ ${shiftStart}) เรียบร้อย`, 'success');
-          return;
-        }
-        state.staff.push({ id, name, dept, shiftStart, pin, passkeyRegistered: false });
-        saveState();
-        renderAll();
-        e.target.reset();
-        document.getElementById('new-staff-shift').value = '17:00';
-        document.getElementById('new-staff-pin').value = '1234';
-        showToast(`เพิ่มพนักงาน ${name} เรียบร้อย`, 'success');
-      });
-
-      document.getElementById('btn-use-current-loc').addEventListener('click', () => {
-        if (!navigator.geolocation) {
-          showToast('เบราว์เซอร์ไม่รองรับ GPS', 'warning');
-          return;
-        }
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            document.getElementById('setting-lat').value = pos.coords.latitude.toFixed(6);
-            document.getElementById('setting-lng').value = pos.coords.longitude.toFixed(6);
-            showToast('ดึงพิกัดปัจจุบันเรียบร้อย กด "บันทึกการตั้งค่า" เพื่อใช้งาน', 'info');
-          },
-          () => showToast('ไม่สามารถดึงพิกัดปัจจุบันได้', 'warning')
-        );
-      });
-
-      document.getElementById('btn-save-settings').addEventListener('click', () => {
-        state.settings.shopLat = parseFloat(document.getElementById('setting-lat').value) || DEFAULT_SETTINGS.shopLat;
-        state.settings.shopLng = parseFloat(document.getElementById('setting-lng').value) || DEFAULT_SETTINGS.shopLng;
-        state.settings.radiusMeters = parseInt(document.getElementById('setting-radius').value, 10) || 150;
-        state.settings.graceMinutes = parseInt(document.getElementById('setting-grace').value, 10) || 0;
-        saveState();
-        showToast('บันทึกการตั้งค่าร้านเรียบร้อย', 'success');
-      });
-
-      document.getElementById('btn-reset-demo').addEventListener('click', () => {
-        const today = getTodayKey();
-        state.logs = state.logs.filter((l) => l.dateStr !== today);
-        saveState();
-        renderAll();
-        showToast('ล้างข้อมูลการสแกนวันนี้เรียบร้อย', 'info');
-      });
-
       document.getElementById('btn-sync-sheets').addEventListener('click', () => syncFromSheets(false));
+      document.getElementById('btn-refresh-all').addEventListener('click', () => syncFromSheets(false));
 
-      document.getElementById('btn-save-sheets-url').addEventListener('click', async () => {
-        const val = document.getElementById('setting-sheets-url').value.trim();
-        if (val && !val.startsWith('https://script.google.com/')) {
-          showToast('ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/', 'error');
-          return;
-        }
-        state.settings.sheetsUrl = val;
-        saveState();
-        if (val) {
-          await syncFromSheets(false);
-        } else {
-          updateSheetsStatusPill('idle', 'ยังไม่เชื่อม Sheets');
-          showToast('ล้างการเชื่อมต่อ Google Sheets แล้ว', 'info');
-        }
-      });
-
-      document.getElementById('btn-copy-staff-link').addEventListener('click', () => {
-        const url = (state.settings.sheetsUrl || '').trim();
-        if (!url) {
-          showToast('กรุณาใส่และบันทึก Google Apps Script URL ก่อนคัดลอกลิงก์', 'warning');
-          return;
-        }
-        const base = window.location.href.split('?')[0];
-        const shareUrl = `${base}?api=${encodeURIComponent(url)}`;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(shareUrl).then(() => {
-            showToast('คัดลอกลิงก์พร้อมตั้งค่าให้พนักงานแล้ว!', 'success');
-          }).catch(() => {
-            showToast('คัดลอกลิงก์ไม่สำเร็จ', 'warning');
-          });
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = shareUrl;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-          showToast('คัดลอกลิงก์พร้อมตั้งค่าให้พนักงานแล้ว!', 'success');
-        }
-      });
-
-      function renderAdminLockState() {
-        const lockEl = document.getElementById('admin-lock-screen');
-        const panelEl = document.getElementById('admin-panel-content');
-        if (state.adminUnlocked) {
-          lockEl.classList.add('hidden');
-          panelEl.classList.remove('hidden');
-        } else {
-          lockEl.classList.remove('hidden');
-          panelEl.classList.add('hidden');
-        }
-      }
-
-      document.getElementById('form-admin-unlock').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const entered = document.getElementById('admin-pin-input').value.trim();
-        const expected = String(state.settings.adminPin || '1234');
-        if (entered === expected) {
-          state.adminUnlocked = true;
-          document.getElementById('admin-pin-input').value = '';
-          renderAdminLockState();
-          showToast('ปลดล็อกหน้าตั้งค่าเรียบร้อย', 'success');
-        } else {
-          showToast('รหัส Admin PIN ไม่ถูกต้อง', 'error');
-        }
-      });
-
-      document.getElementById('btn-lock-admin').addEventListener('click', () => {
-        state.adminUnlocked = false;
-        renderAdminLockState();
-        showToast('ล็อกหน้าตั้งค่าแล้ว', 'info');
-      });
-
-      document.getElementById('btn-change-admin-pin').addEventListener('click', () => {
-        const newPin = document.getElementById('new-admin-pin-input').value.trim();
-        if (!newPin || newPin.length < 4) {
-          showToast('รหัส Admin PIN ต้องมีอย่างน้อย 4 หลัก', 'warning');
-          return;
-        }
-        state.settings.adminPin = newPin;
-        saveState();
-        document.getElementById('new-admin-pin-input').value = '';
-        showToast('เปลี่ยนรหัส Admin PIN เรียบร้อยแล้ว', 'success');
-      });
-
-      // Init
       loadState();
-      renderAdminLockState();
       checkWebAuthnSupport();
       updateClock();
       setInterval(updateClock, 1000);
       renderAll();
       if (state.settings.sheetsUrl) {
         syncFromSheets(true);
+        setInterval(() => syncFromSheets(true), 20000);
       }
     })();
   </script>
